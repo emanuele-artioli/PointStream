@@ -54,7 +54,7 @@ The audit checked all 43 official TEST videos, including match102
 (Shanghai), match127 (Sydney), match105 (Halle), match107 (Miami),
 match104 (Marseille), match130 (Queen's Club) and match126 (Lyon).
 Thirty-nine scoreboards excluded both source matches by player pairing.
-Four TEST clips with no readable scoreboard show practice footage at
+Four TEST clips with no readable scoreboard show different courts at
 Cincinnati (match1 and match13), Turin (match118) and Miami (match129).
 These venues exclude both admitted source events. The builder requires
 all 43 exclusions and source hashes, accepts only the two pinned K6b
@@ -74,7 +74,10 @@ Shanghai pixels, poses and metrics are excluded from training and selection.
 
 The original video SHA256 values from the K6b staging specifications
 were also checked programmatically against all 43 TEST file hashes.
-The intersection is empty.
+The intersection is empty. A readback rehashed the five source files
+and verified each exact clip's scoreboard and venue. The five-frame
+contact sheet SHA256 is
+`1fbc0a2e48b591e265c54c7fa822ab470b3e0b77d3e384df7f6b036822dde4da`.
 
 - Alcaraz–Hurkacz 002 `48a06aae54b5c265e3113ff2d2f7e1f9244a4c41f1f1e6e81160412e676047ae`
 - Alcaraz–Hurkacz 006 `09c47e0966a2b99a69bf93a91d2cdad1b62e45d7b8f5d27d12ffccbaff24d828`
@@ -137,6 +140,30 @@ Use the same source masks, scores and denominators as the Track B receipt.
 
 ## Execution ledger
 
-No fleet jobs submitted. GPU-hours consumed by this experiment are 0.
+| Campaign | Job ID | Frozen revision | Status | Declared GPU ceiling |
+|---|---|---|---|---:|
+| Ten-step correctness and 32-step timing pilot | `20261128T123159Z-d2ef9d23` | `f2eb088b41d265432bf1baaeb3203b35a4605ab6` | Expired before admission (0 GPU-hours) | 1,420 s |
+| Resumed correctness and timing pilot | `20261128T191038Z-0caa469d` | `f2eb088b41d265432bf1baaeb3203b35a4605ab6` | Pending exclusive Ada admission | 1,420 s |
+
+Pilot specification SHA256
+`c434ad0d58453f72ed81acc492643270baa97e98914b5e24a05a9d9035e38ade`,
+code archive SHA256
+`104aaf9697a4a6bb7e7314632ed076ea476f26f14788b1bfcc27471fc2b00ae8`.
+The fleet stages and receipts are under
+`jobs/fleet/inbox/20261128T123159Z-d2ef9d23/` at the external fleet data
+root. Admission is for gpu5 or gpu6. The original request expired without a host, GPU or gate.
+On 2026-11-29 AEST both hosts were reachable and all four Ada devices were
+occupied. The resumed campaign keeps the same model, archive, stage lengths,
+and gates with a fresh 45-minute campaign deadline. The overall limit remains
+3.0 GPU-hours.
 
 [Pilot specification](tomm-mimicmotion-lora-20261128-pilot-spec.json)
+
+[Resumed pilot specification](tomm-mimicmotion-lora-20261128-pilot-retry-spec.json)
+
+The resumed request was published with spec SHA256
+`a63053eb5a46482d8330e43a84653336f05e88d0ac2c1fb466bd0120819fed4f`,
+the same source archive and deadline `2026-11-28T19:55:25Z`.
+Its receipts will be under `jobs/fleet/inbox/20261128T191038Z-0caa469d/`.
+Inspect this request before any later dispatch. Promote only after the smoke
+passes and the 32-step timing pilot supports 1,000 steps within the training budget.
