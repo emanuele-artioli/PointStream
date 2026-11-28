@@ -19,7 +19,7 @@ This addresses the out-of-plane turn failure in the TOMM receiver-cost compariso
 | Match | Fleet job | Frozen revision | Status |
 |---|---|---|---|
 | Shanghai, K=1/2/3 | `20261128T122416Z-4f6db8c2` | `c2f1863770e29612ac993367fdaea3046235ca78` | Smoke rejected on gpu1 |
-| Shanghai retry, K=1/2/3 | `20261128T123108Z-31ae2163` | `04d8511bbf53fe28739c78c31aab570790458b60` | Submitted to gpu5 |
+| Shanghai retry, K=1/2/3 | `20261128T123108Z-31ae2163` | `04d8511bbf53fe28739c78c31aab570790458b60` | Completed on gpu5 |
 
 The Shanghai deadline is 2026-11-28 18:00 UTC. The publication root is
 `/home/itec/emanuele/Datasets/pointstream-data/jobs/fleet/inbox/20261128T122416Z-4f6db8c2/`;
@@ -35,3 +35,17 @@ Repository-wide Ruff and mypy passed with the CI-pinned tools after switching si
 The first native smoke produced exact repeated pixels for all three arms and zero warm-byte additions. AVIF Q90 payload and total cold increments were 41,087 B and 41,552 B for K=2 and 80,373 B and 81,100 B for K=3. The validator blocked full scoring because Ultralytics changed PyTorch's thread setting to eight during the CPU judge, despite verified one-core affinity, empty CUDA visibility and no GPU claim. The retry pins the judge's thread setting and verifies it before each timed arm. It targets gpu5, the historical Shanghai timing host, and reduces the cap to 2,650 seconds to account for the failed smoke within the Shanghai campaign budget.
 
 The retry preserves the same inputs and 18:00 UTC deadline. Its snapshot SHA256 is `38a1b8c3ed0baecd64572c70bceac19537165044fb91e3fd099ee3dfcec1f755` with an empty worktree patch. Its result path is `20261128T123108Z-31ae2163/full/tomm-mls-multiview-match102-scores.json` under the fleet inbox.
+
+### Shanghai pilot result
+
+The 16-frame native smoke passed with pixel max absolute difference zero for K=1, K=2 and K=3. The full run matched the historical Shanghai K=1 DISTS and pose recall exactly. The timing boundary includes the cold carrier and cache decoding, pose preparation, and frame copies. All arms delivered the same 15,493 warm bytes.
+
+| K | Masked DISTS | Pose recall at OKS 0.50 | Receiver fps | Extra AVIF Q90 bytes | Total extra cold bytes |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 0.3536325709 | 25/48 (52.0833%) | 31.0709 | 0 | 0 |
+| 2 | 0.3430926344 | 28/48 (58.3333%) | 32.7543 | 41,087 | 41,552 |
+| 3 | 0.3414179256 | 29/48 (60.4167%) | 32.2581 | 80,373 | 81,100 |
+
+Both multi-view arms passed through DISTS. K=3 improved DISTS by 0.0122146454 and recall by 8.3333 percentage points against the paired K=1 baseline. It had the lowest DISTS and advances to [Sydney](tomm-mls-multiview-match127-spec.json) and [Halle](tomm-mls-multiview-match105-spec.json), using their historical CPU hosts to avoid sharing a timing core. The Stage 2 deadline is 2026-11-29 07:00 AEST, which is 2026-11-28 21:00 UTC.
+
+[Verified Shanghai score receipt](tomm-mls-multiview-match102-scores.json), SHA256 `c2ff946dcb8ef3aba2cee44bb6b80c1a01514f88d96c5a941dee9c864b713048`.
