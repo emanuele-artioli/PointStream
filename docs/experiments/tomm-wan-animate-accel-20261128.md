@@ -73,7 +73,7 @@ No adapter or weight downloads, training, or schedule search.
 |---|---|---|---|---:|
 | Exclusive Ada generation | `20261128T122109Z-a5eca826` | Failed on runtime forecast | 2026-11-28 13:10 | 1,800 s |
 | Exclusive Ada generation retry | `20261128T123306Z-f4c4c25a` | Expired before GPU claim | 2026-11-28 13:16 | 2,160 s |
-| Renewed Ada admission | `20261128T191113Z-5218a9ba` | Pending | 2026-11-28 20:30 | 2,160 s |
+| Renewed Ada admission | `20261128T191113Z-5218a9ba` | Expired before GPU claim | 2026-11-28 20:30 | 2,160 s |
 | Paired CPU scoring | Pending | Depends on verified generation | Pending | CPU only |
 
 Generation snapshot commit `b80f1fa89e6ccc013686bd2d9c4691951106aebd`,
@@ -126,3 +126,16 @@ with no worktree patch. Fleet spec SHA256
 Result path
 `/home/itec/emanuele/Datasets/pointstream-data/jobs/fleet/inbox/20261128T191113Z-5218a9ba/`.
 CPU scoring remains conditional on the verified 48-frame generation archive.
+
+## Hardware options after the second expiration
+
+Request `20261128T191113Z-5218a9ba` expired before assignment. It added no
+GPU time. On the next fleet probe, gpu6 had an idle RTX 6000 Ada with
+48,645 MiB free. Retain the exclusive Ada spec and queue the same
+unexecuted workload through 2026-11-28 22:10 UTC. The combined GPU cap
+remains 2,520 s.
+
+A shared Ada run would support separately labeled quality scores and
+could not establish speedup. An exclusive RTX A6000 run would require a
+new SM 8.6 model smoke and a 20-step control on the same device for a
+timing comparison. On this probe all A6000 devices had active processes.
