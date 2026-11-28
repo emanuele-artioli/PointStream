@@ -146,6 +146,7 @@ Use the same source masks, scores and denominators as the Track B receipt.
 | Resumed correctness and timing pilot | `20261128T191038Z-0caa469d` | `f2eb088b41d265432bf1baaeb3203b35a4605ab6` | Expired before admission (0 GPU-hours) | 1,420 s |
 | Correctness and timing pilot after idle GPU observed | `20261128T205008Z-37125918` | `3def90f9b40eefeefd6e398f64678594fdcd5b89` | Failed before optimizer ran | 1,420 s |
 | Pilot with full source snapshot | `20261128T205239Z-9a5e317b` | `3def90f9b40eefeefd6e398f64678594fdcd5b89` | Completed 10 steps, replay gate failed | 1,420 s |
+| Repaired production replay and pilot, shared Ada | `20261128T205850Z-e4510da6` | `1f427b923fb23c1a64cc46612d84bd0fc6ea448d` | Submitted | 1,420 s |
 
 Pilot specification SHA256
 `c434ad0d58453f72ed81acc492643270baa97e98914b5e24a05a9d9035e38ade`,
@@ -223,3 +224,17 @@ threshold and training configuration stay fixed. The first ten-step
 p95 suggests sufficient training throughput, subject to the repaired
 smoke and the longer 32-step pilot.
 [Replay repair specification](tomm-mimicmotion-lora-20261128-pilot-replay-spec.json)
+
+The post-smoke probe showed 42,687 MiB free on a shared Ada, while the
+other Ada on gpu6 had a PointStream claim. The corrected pilot therefore
+uses shared Ada admission with the same 36 GiB allocator cap and a 4 GiB
+fleet margin (40,960 MiB required). Only the evidence about the optimizer,
+checkpoint and repeatability carries forward. Hardware and scheduling are
+recorded, and the 48-frame Shanghai timing comparison remains exclusive.
+
+The shared pilot is `20261128T205850Z-e4510da6` (deadline
+`2026-11-28T21:43:46Z`). Spec SHA256
+`c21043459c32a761a338b00dfa4014678497527168355c40e08b50c8780f1d81`,
+source archive SHA256
+`82122882897b5d0d91f558d61878626180a69116164675bfaf870fe515f13e38`.
+Receipts are under `jobs/fleet/inbox/20261128T205850Z-e4510da6/`.
