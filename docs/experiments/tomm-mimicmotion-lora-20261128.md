@@ -40,25 +40,65 @@ Its original recipe also evaluates a match-specific adapter on top of that
 base. Audit the crop archive and the cited fit independently of that
 comparator's exposure. [K6b step 5](k6b-players.md)
 
-The allowlist must tie each selected clip to an original match and broadcast
-identity and an immutable source hash. Audit installed RacketVision TRAIN
-as a candidate source and use the complete official TEST split in the
-overlap check. The seven explicitly excluded external broadcasts are
-match102 (Shanghai), match127 (Sydney), match105 (Halle), match107 (Miami),
+The official RacketVision release contains 350 TRAIN, 38 validation and
+43 TEST clips. Its split pairs identify the installed match and rally.
+The historical crop archives already contain the RGB and pose pairs.
+Use Alcaraz–Hurkacz at the 2025 Rotterdam semifinal for optimizer updates
+and Medvedev–Struff at Dubai 2025 for held-out development. The archived
+scoreboards, court branding and ATP records confirm these source events.
+RacketVision TRAIN was inspected as a candidate source. The archive uses
+only the historical crops listed below.
+[Official split format](https://huggingface.co/datasets/linfeng302/RacketVision/blob/main/README.md) · [Rotterdam match](https://www.atptour.com/en/scores/stats-centre/live/2025/407/ms002) · [Dubai match](https://www.atptour.com/en/news/medvedev-struff-dubai-2025-tuesday)
+
+The audit checked all 43 official TEST videos, including match102
+(Shanghai), match127 (Sydney), match105 (Halle), match107 (Miami),
 match104 (Marseille), match130 (Queen's Club) and match126 (Lyon).
-Compare clip IDs, source hashes and verified physical match/broadcast identities.
-A source missing affirmative provenance is ineligible. Reserve a whole
-disjoint dev rally for checkpoint selection. Shanghai source pixels, test
-poses and test metrics are excluded from training and checkpoint selection.
+Thirty-nine scoreboards excluded both source matches by player pairing.
+Four TEST clips with no readable scoreboard show practice footage at
+Cincinnati (match1 and match13), Turin (match118) and Miami (match129).
+These venues exclude both admitted source events. The builder requires
+all 43 exclusions and source hashes, accepts only the two pinned K6b
+archives and the clip whitelist, and rejects shared RGB sequence hashes
+across splits. The official TEST split SHA256 is
+`120612c7d0b46e2fc94f6d33535d7be5c86339aec5573585c4b2c8b1d7678781`.
+Shanghai pixels, poses and metrics are excluded from training and selection.
+[TEST source audit](tomm-mimicmotion-lora-20261128-test-audit.json)
 
-The final manifest must record the exact admitted source clip/window list,
-roles, source hashes, split audit and archive SHA256 before a GPU request.
-The crop archive schema pairs contiguous 16-frame 512×768 uint8 RGB
-crops with `k6b.pose_map` COCO-17 rasters in MimicMotion RGB order.
-Reference conditioning uses the first crop. Host-local intermediate files
-go under `PS_SCRATCH_DIR` and published data under the fleet data root.
+| Split | Source clip | 16-frame player sequences | Native cadence |
+|---|---|---:|---:|
+| Train | Alcaraz–Hurkacz `002` | 30 | 25 fps |
+| Train | Alcaraz–Hurkacz `006` | 30 | 25 fps |
+| Train | Alcaraz–Hurkacz `011` | 30 | 25 fps |
+| Dev | Medvedev–Struff `006` | 25 | 50 fps |
+| Dev | Medvedev–Struff `008` | 28 | 50 fps |
 
-**Manifest state**. Source audit in progress. No training archive admitted.
+The original video SHA256 values from the K6b staging specifications
+were also checked programmatically against all 43 TEST file hashes.
+The intersection is empty.
+
+- Alcaraz–Hurkacz 002 `48a06aae54b5c265e3113ff2d2f7e1f9244a4c41f1f1e6e81160412e676047ae`
+- Alcaraz–Hurkacz 006 `09c47e0966a2b99a69bf93a91d2cdad1b62e45d7b8f5d27d12ffccbaff24d828`
+- Alcaraz–Hurkacz 011 `2b8234f204616d16c447f702bc59f8a63ac6e12f8d784dec521528edbcbe542a`
+- Medvedev–Struff 006 `174cfe9e3309ef2ed2c12138edd2b3947b46093b93a34794c4b80a8278f92629`
+- Medvedev–Struff 008 `5942ddf13cfcc74d2f4d24e6d29ade98e0334eab7ba3b0de765562382cbc44b5`
+
+The archive contains 90 training sequences and 53 development sequences
+across ten player tracks. Each sequence pairs consecutive 512×768 uint8
+RGB crops with `k6b.pose_map` COCO-17 rasters in MimicMotion RGB order.
+The first crop supplies the image reference. The builder preserved native
+ticks, skipped discontinuous windows and matched Track B's pose resize
+and channel reversal. The manifest binds each sequence to its source
+job, archive, member hash and native tick range. The optimizer sees one
+broadcast. Checkpoint selection uses the fixed dev probe
+`records/dev/000090.npz` from Dubai clip `006`, ticks 0–15. Its SHA256 is
+`e69fc1a635ce4d72895220fd322ef73d4f512424caee10c54ddd00cbee2cb593`.
+
+The archive was built on host-local scratch and read back after publication
+at `/home/itec/emanuele/Datasets/pointstream-data/tennis/tomm-mimicmotion-lora-20261128/tennis-pairs.tar`.
+It is 446,781,440 bytes. The archive SHA256 is
+`6ab92ba26d6ced0ffb6f020e6e4ad1b7eaa1eb28c6e931fb42516b287e609060`.
+The enclosed manifest SHA256 is
+`f4f82f70331b2e845d3d160514f17ccc89ef6fa3ed536d979e32fe046e67d239`.
 
 ## Runtime and budget
 
@@ -98,3 +138,5 @@ Use the same source masks, scores and denominators as the Track B receipt.
 ## Execution ledger
 
 No fleet jobs submitted. GPU-hours consumed by this experiment are 0.
+
+[Pilot specification](tomm-mimicmotion-lora-20261128-pilot-spec.json)
