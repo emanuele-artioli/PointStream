@@ -20,6 +20,8 @@ This addresses the out-of-plane turn failure in the TOMM receiver-cost compariso
 |---|---|---|---|
 | Shanghai, K=1/2/3 | `20261128T122416Z-4f6db8c2` | `c2f1863770e29612ac993367fdaea3046235ca78` | Smoke rejected on gpu1 |
 | Shanghai retry, K=1/2/3 | `20261128T123108Z-31ae2163` | `04d8511bbf53fe28739c78c31aab570790458b60` | Completed on gpu5 |
+| Sydney, K=3 | `20261128T191221Z-29c72214` | `c2f3cef9c006c8f36ea513fd122bf9f8899c6f66` | Submitted to gpu3 |
+| Halle, K=3 | `20261128T191228Z-f4f55861` | `c2f3cef9c006c8f36ea513fd122bf9f8899c6f66` | Submitted to gpu1 |
 
 The Shanghai deadline is 2026-11-28 18:00 UTC. The publication root is
 `/home/itec/emanuele/Datasets/pointstream-data/jobs/fleet/inbox/20261128T122416Z-4f6db8c2/`;
@@ -49,3 +51,5 @@ The 16-frame native smoke passed with pixel max absolute difference zero for K=1
 Both multi-view arms passed through DISTS. K=3 improved DISTS by 0.0122146454 and recall by 8.3333 percentage points against the paired K=1 baseline. It had the lowest DISTS and advances to [Sydney](tomm-mls-multiview-match127-spec.json) and [Halle](tomm-mls-multiview-match105-spec.json), using their historical CPU hosts to avoid sharing a timing core. The Stage 2 deadline is 2026-11-29 07:00 AEST, which is 2026-11-28 21:00 UTC.
 
 [Verified Shanghai score receipt](tomm-mls-multiview-match102-scores.json), SHA256 `c2ff946dcb8ef3aba2cee44bb6b80c1a01514f88d96c5a941dee9c864b713048`.
+
+Stage 2 uses frozen snapshot SHA256 `055086a5650c5a29fc439b5b9d753fecca5bb51051d07bd9b87a76ef033d9045` with an empty code patch. Each job publishes matching smoke and full receipts under its fleet inbox directory as `tomm-mls-multiview-<match>-scores.json`. The job cap is 2,900 seconds per match with zero GPU-hours. Codec and metric code match the Shanghai retry.
