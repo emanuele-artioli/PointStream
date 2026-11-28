@@ -72,6 +72,7 @@ No adapter or weight downloads, training, or schedule search.
 | Stage | Job ID | State | Deadline (UTC) | Budget |
 |---|---|---|---|---:|
 | Exclusive Ada generation | `20261128T122109Z-a5eca826` | Failed on runtime forecast | 2026-11-28 13:10 | 1,800 s |
+| Exclusive Ada generation retry | `20261128T123306Z-f4c4c25a` | Expired before GPU claim | 2026-11-28 13:16 | 2,160 s |
 | Paired CPU scoring | Pending | Depends on verified generation | Pending | CPU only |
 
 Generation snapshot commit `b80f1fa89e6ccc013686bd2d9c4691951106aebd`,
@@ -99,3 +100,20 @@ held the supervisor for 342.7 s (reserve 360 s). The retry is capped at
 reserved GPU time is at most 2,520 s (0.70 GPU-hours), within the
 original 1.0 GPU-hour ceiling. Both attempts use the same frozen inputs,
 workload and candidate operating points.
+
+Retry snapshot commit `f34ebbcca57772aa5381c4e60c33d7b868e9256b`,
+SHA256 `451d18f1afa1ffaee14c314bc3a9aee95a12bf5de44037dda5ab722ef4b36b60`,
+with no worktree patch. Fleet spec SHA256
+`3324e89eea81b69cf86e38e712244a8cf98bc369c4f206b03d895b584d27278e`.
+Retry artifacts are under
+`/home/itec/emanuele/Datasets/pointstream-data/jobs/fleet/inbox/20261128T123306Z-f4c4c25a/`.
+
+## Admission recovery
+
+Fleet request `20261128T123306Z-f4c4c25a` expired before assignment, with
+no host, supervisor, smoke gate or GPU time. Its fleet state reports
+insufficient remaining time before the deadline. On resumption, both
+eligible hosts responded and all four Ada devices were occupied. Submit
+one new request for the unexecuted retry with a later deadline
+(2026-11-28 20:30 UTC). The runtime limits, inputs, workload, validation
+and cumulative reserved GPU budget stay as recorded for the retry.

@@ -105,7 +105,7 @@
     "sha256": "bf738ce596552875e81d067de933ba1ae610c970dba915570efdb2784add8a7e"
   },
   "required_commands": [],
-  "deadline": "2026-11-28T13:16:00Z",
+  "deadline": "2026-11-28T20:30:00Z",
   "verify_staged_inputs": true,
   "hosts": [
     "gpu5",
