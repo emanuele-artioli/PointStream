@@ -26,6 +26,8 @@ from experiments.tennis.tomm_v5_pareto_pilot import (
 )
 
 BACKBONE_NAME = "wan_animate_14b"
+STEP_SWEEP = {"wan_s10": 10, "wan_s8": 8}
+SWEEP_RENDER_FORECAST_LIMIT_S = 900
 DDIM30_48F_SECONDS = 674.4665817180066
 WAN_DEFAULT_PROMPT = "视频中的人在做动作"
 WAN_DEFAULT_NEG_PROMPT = (
@@ -428,6 +430,7 @@ def run_ablation(args: argparse.Namespace) -> None:
         raise ValueError(f"frames={args.frames} mismatches stage {stage_name} ({expected})")
     if sha256(args.carrier) != CARRIER_SHA256:
         raise ValueError("carrier sha256 mismatch")
+    points = STEP_SWEEP if args.acceleration_sweep else {BACKBONE_NAME: args.steps}
     if not torch.cuda.is_available():
         raise RuntimeError("CUDA required")
 
@@ -513,7 +516,7 @@ def run_ablation(args: argparse.Namespace) -> None:
     run_records: list[dict[str, Any]] = []
     determinism: dict[str, int] = {}
 
-    if stage_name == "smoke":
+    if stage_name == "smoke" and not args.acceleration_sweep:
         u0 = unit_inputs[units[0]]
         a, _, _ = _render_wan_animate_unit(
             noise_model, vae, clip, context, u0["ref_crop"], u0["smooth_poses"][:5],
@@ -525,39 +528,49 @@ def run_ablation(args: argparse.Namespace) -> None:
         )
         determinism[BACKBONE_NAME] = int(np.max(np.abs(a.astype(np.int16) - b.astype(np.int16))))
 
-    for unit in units:
-        u = unit_inputs[unit]
-        crops, render_s, breakdown = _render_wan_animate_unit(
-            noise_model,
-            vae,
-            clip,
-            context,
-            u["ref_crop"],
-            u["smooth_poses"],
-            u["seed"],
-            steps=args.steps,
-            shift=args.shift,
-            device=device,
-        )
-        distinct = len({hashlib.sha256(c.tobytes()).hexdigest() for c in crops})
-        out_dir = pub / BACKBONE_NAME
-        out_dir.mkdir(parents=True, exist_ok=True)
-        npz_path = out_dir / f"{unit}.npz"
-        np.savez_compressed(npz_path, t=u["ticks"], box=u["boxes"], crops=crops)
-        run_records.append(
-            {
-                "backbone": BACKBONE_NAME,
-                "unit": unit,
-                "frames": args.frames,
-                "seed": u["seed"],
-                "render_seconds": render_s,
-                "sec_per_frame": render_s / args.frames,
-                "distinct_frames": distinct,
-                "timing_breakdown": breakdown,
-                "npz_relpath": f"{BACKBONE_NAME}/{unit}.npz",
-                "npz_sha256": sha256(npz_path),
-            }
-        )
+    for backbone, steps in points.items():
+        for unit in units:
+            u = unit_inputs[unit]
+            flash_before = kernel_stats["flash_sdpa_calls"]
+            crops, render_s, breakdown = _render_wan_animate_unit(
+                noise_model,
+                vae,
+                clip,
+                context,
+                u["ref_crop"],
+                u["smooth_poses"],
+                u["seed"],
+                steps=steps,
+                shift=args.shift,
+                device=device,
+            )
+            if stage_name == "smoke" and args.acceleration_sweep:
+                repeat, _, _ = _render_wan_animate_unit(
+                    noise_model, vae, clip, context, u["ref_crop"], u["smooth_poses"],
+                    u["seed"], steps=steps, shift=args.shift, device=device,
+                )
+                determinism[backbone] = int(np.max(np.abs(crops.astype(np.int16) - repeat.astype(np.int16))))
+            distinct = len({hashlib.sha256(c.tobytes()).hexdigest() for c in crops})
+            out_dir = pub / backbone
+            out_dir.mkdir(parents=True, exist_ok=True)
+            npz_path = out_dir / f"{unit}.npz"
+            np.savez_compressed(npz_path, t=u["ticks"], box=u["boxes"], crops=crops)
+            run_records.append(
+                {
+                    "backbone": backbone,
+                    "unit": unit,
+                    "steps": steps,
+                    "flash_sdpa_calls": kernel_stats["flash_sdpa_calls"] - flash_before,
+                    "frames": args.frames,
+                    "seed": u["seed"],
+                    "render_seconds": render_s,
+                    "sec_per_frame": render_s / args.frames,
+                    "distinct_frames": distinct,
+                    "timing_breakdown": breakdown,
+                    "npz_relpath": f"{backbone}/{unit}.npz",
+                    "npz_sha256": sha256(npz_path),
+                }
+            )
 
     peak_alloc_mib = torch.cuda.max_memory_allocated(device) / 2**20
     peak_reserved_mib = torch.cuda.max_memory_reserved(device) / 2**20
@@ -576,7 +589,7 @@ def run_ablation(args: argparse.Namespace) -> None:
         "kernel_stats": kernel_stats,
         "determinism_max_abs_diff": determinism,
         "wan_config": {
-            "steps": args.steps,
+            "steps": points if args.acceleration_sweep else args.steps,
             "shift": args.shift,
             "guide_scale": 1.0,
             "solver": "dpm++",
@@ -598,7 +611,7 @@ def run_ablation(args: argparse.Namespace) -> None:
     tmp.rename(archive)
 
 
-def validate(_args: argparse.Namespace) -> None:
+def validate(args: argparse.Namespace) -> None:
     stage = Path(os.environ["PS_STAGE_DIR"])
     stage_name = os.environ["PS_STAGE"]
     expected = {"smoke": 16, "full": 48}[stage_name]
@@ -608,17 +621,33 @@ def validate(_args: argparse.Namespace) -> None:
     assert data["gpu_peak_mib"] < 44 * 1024, f"Peak VRAM {data['gpu_peak_mib']:.1f} MiB exceeded 44 GiB"
     records = data["records"]
     backbones = {r["backbone"] for r in records}
-    assert backbones == {BACKBONE_NAME}
+    assert backbones == (set(STEP_SWEEP) if args.acceleration_sweep else {BACKBONE_NAME})
+    if args.acceleration_sweep:
+        units = {"match102_near"} if stage_name == "smoke" else {"match102_near", "match102_far"}
+        assert data["compute_capability"] == [8, 9] and "RTX 6000 Ada" in data["device"]
+        assert data["carrier_sha256"] == CARRIER_SHA256
+        assert data["timing_contaminated"] is False
+        execution = json.loads((stage / "execution.json").read_text())
+        assert execution["gpu_sharing"]["mode"] == "exclusive"
+        assert execution["timing_contaminated"] is False
+        assert len(records) == len(STEP_SWEEP) * len(units)
+        assert {(r["backbone"], r["unit"]) for r in records} == {
+            (backbone, unit) for backbone in STEP_SWEEP for unit in units
+        }
+        for r in records:
+            assert r["steps"] == STEP_SWEEP[r["backbone"]] and r["flash_sdpa_calls"] > 0
     for r in records:
         assert r["frames"] == expected
         assert r["distinct_frames"] >= expected - 1
         assert math.isfinite(r["render_seconds"]) and r["render_seconds"] > 0
     if stage_name == "smoke":
-        diff = data["determinism_max_abs_diff"][BACKBONE_NAME]
-        assert diff <= 1, f"determinism failed for {BACKBONE_NAME}: max_abs_diff={diff}"
+        for backbone in backbones:
+            diff = data["determinism_max_abs_diff"][backbone]
+            assert 0 <= diff <= 1, f"determinism failed for {backbone}: max_abs_diff={diff}"
         # Forecast 48-frame 2-player runtime (conservative linear * 1.35 for longer sequence)
-        est_48f_2p = records[0]["render_seconds"] * 3.0 * 2.0 * 1.35
-        assert est_48f_2p <= 2700.0, f"Forecast 48f 2-player runtime {est_48f_2p:.1f}s > 2700s"
+        est_48f_2p = sum(r["render_seconds"] for r in records) * 3.0 * 2.0 * 1.35
+        limit = SWEEP_RENDER_FORECAST_LIMIT_S if args.acceleration_sweep else 2700.0
+        assert est_48f_2p <= limit, f"Forecast 48f 2-player runtime {est_48f_2p:.1f}s > {limit}s"
     Path(os.environ["PS_VALIDATION_PATH"]).write_text(
         json.dumps(
             {
@@ -657,6 +686,7 @@ def main() -> None:
     p.add_argument("--frames", type=int, choices=(16, 48), required="--validate" not in sys.argv)
     p.add_argument("--units", default="match102_near,match102_far")
     p.add_argument("--steps", type=int, default=20)
+    p.add_argument("--acceleration-sweep", action="store_true", help="Run paired 10- and 8-step points")
     p.add_argument("--shift", type=float, default=5.0)
     p.add_argument("--validate", action="store_true")
     args = p.parse_args()

@@ -1,0 +1,70 @@
+# Wan2.2-Animate-14B step-count ablation (2026-11-28)
+
+This adds a speed–quality comparison to the TOMM Synthesize multi-backbone
+table and its quality–speed figure. The missing comparison is the same Wan
+model at 10 and 8 Flow-DPM++ steps versus the
+[20-step operating point](tomm-backbone-wan-animate-20261128.md). The result
+determines whether a faster measured Wan point qualifies for the figure and
+which point to use for this clip. Claims are scoped to this Shanghai rally.
+
+## Frozen inputs and adapter audit
+
+Use the exact 48-frame, two-player `match102` carrier `players.pscp`, SHA256
+`3ebc2e455509db026919f17c17d2bfce3eba899fd29a0888c47440b576a219af`.
+An independent SHA256 read on gpu6 matched it. Generation reuses the
+baseline's staged Wan code, configs, tokenizers and weights with
+`pointstream-jcv`. Preserve the baseline's crop resolution, pose maps, packet
+seeds, black face conditioning, solver shift of 5, and guidance of 1. The
+CPU scoreboard uses the baseline scoring entry point, environment, native
+tools, source, support, base and judges.
+
+The shared `Models/Wan/` inventory on gpu6 contained Wan2.1 I2V and Wan2.2
+Animate weights, with no candidate distillation adapter. The official
+[Wan-AI Animate file list](https://huggingface.co/Wan-AI/Wan2.2-Animate-14B/tree/main)
+did not expose a qualifying adapter. LightX2V's Apache-2.0
+[4-step LoRA release](https://huggingface.co/lightx2v/Wan2.2-Distill-Loras/blob/570044187a5219776ef30a5c60c6f76428a3a10a/README.md)
+targets separate I2V high- and low-noise experts. The upstream
+[LightX2V Animate configuration](https://raw.githubusercontent.com/ModelTC/LightX2V/main/configs/wan22/wan_animate.json)
+uses 20 steps. No candidate satisfied the Animate provenance, license and
+key compatibility requirements, so the 4-step arm is excluded.
+
+## Pre-run decision rule
+
+- **Hypothesis.** Fewer denoising steps reduce per-player render time while
+  preserving masked appearance, temporal stability and pose on this clip.
+  The competing explanation is that shorter denoising trades away fidelity
+  or fixed CLIP, VAE and transfer costs absorb the speedup. Forecasts of
+  roughly 2× and 2.5× from step counts are upper-bound planning estimates
+  under linear denoising cost with zero fixed overhead.
+- **Smoke.** Render the first 16 near-player frames twice per point on one
+  exclusive RTX 6000 Ada. Require seeded RGB max absolute difference ≤ 1,
+  at least 15 distinct frames per point, positive finite times, native Flash
+  SDPA calls for each point, SM 8.9, peak allocation < 44 GiB and a
+  fleet execution receipt confirming uncontaminated timing. Promote only
+  if the sum of both first-pass smoke times × 3 × 2 × 1.35 forecasts ≤ 900 s
+  of full rendering. The successful baseline smoke and full stage establish
+  model and hardware feasibility at a higher step count.
+- **Full and score.** Run 10 and 8 steps over both 48-frame tracks in one
+  generation campaign on the same exclusive Ada, then score both together
+  on CPU. Require both roles, all 96 DISTS measurements per point, matching
+  support hash and matching counts for temporal and pose scores, finite
+  metrics, verified generation and score artifact hashes, and fleet
+  `timing_contaminated == false`. Report total wall render seconds on the
+  same boundary as the baseline, per-player quality, and all trade-offs.
+- **Qualification.** Choose the faster valid point with ≥ 1.5× render speedup,
+  DISTS increase ≤ 0.010, tLPIPS increase ≤ 0.005 and OKS drop ≤ 0.030 from
+  the exact frozen 20-step receipt. These are prespecified practical
+  tolerances for this comparison. If neither qualifies, retain 20 steps and
+  report both outcomes.
+
+## Budget and stop conditions
+
+One exclusive job, one GPU, 1,800 s maximum campaign budget (0.50 GPU-hours)
+within the 1.0 GPU-hour ceiling. Allow 600 s for smoke, 1,050 s for full and
+60 s for the validator, with total wall budget also enforced by the fleet.
+Stop on contention or smoke failure. CPU scoring is a separate fleet job.
+No adapter or weight downloads, training, or schedule search.
+
+## Execution ledger
+
+Generation and scoring receipts pending.
