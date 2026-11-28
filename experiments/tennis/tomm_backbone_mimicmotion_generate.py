@@ -9,6 +9,7 @@ import json
 import math
 import os
 from pathlib import Path
+import subprocess
 import sys
 import tarfile
 import time
@@ -43,7 +44,8 @@ ACCEL_CONFIGS = {
 def build_mimicmotion_pipeline(
     mm_tar: Path,
     scratch: Path,
-    device: str,
+    *,
+    extract_weights: bool = True,
 ) -> Any:
     import torch
     from diffusers.models import AutoencoderKLTemporalDecoder
@@ -51,9 +53,10 @@ def build_mimicmotion_pipeline(
     from transformers import CLIPImageProcessor, CLIPVisionModelWithProjection
 
     root = scratch / "mimicmotion"
-    root.mkdir(parents=True, exist_ok=True)
-    with tarfile.open(mm_tar) as tf:
-        tf.extractall(root, filter="data")
+    if extract_weights:
+        root.mkdir(parents=True, exist_ok=True)
+        with tarfile.open(mm_tar) as tf:
+            tf.extractall(root, filter="data")
 
     if str(root) not in sys.path:
         sys.path.insert(0, str(root))
@@ -132,7 +135,6 @@ def build_mimicmotion_pipeline(
         pose_net=pose_net,
     )
     pipe.set_progress_bar_config(disable=True)
-    _ = device
     return pipe
 
 
@@ -238,7 +240,10 @@ def run_ablation(args: argparse.Namespace) -> None:
 
     _, _, decoded = packet.unpack(args.carrier.read_bytes())
     requested_units = [u.strip() for u in args.units.split(",") if u.strip()]
-    configs = ACCEL_CONFIGS if args.acceleration_sweep else {BACKBONE_NAME: (args.steps, DEFAULT_SIZE)}
+    if args.acceleration_sweep:
+        configs = {args.sweep_point: ACCEL_CONFIGS[args.sweep_point]}
+    else:
+        configs = {BACKBONE_NAME: (args.steps, DEFAULT_SIZE)}
     if args.acceleration_sweep and requested_units != ["match102_near", "match102_far"]:
         raise ValueError("acceleration sweep requires both match102 players in near/far order")
     units = requested_units
@@ -270,7 +275,8 @@ def run_ablation(args: argparse.Namespace) -> None:
     determinism: dict[str, int] = {}
 
     t0 = time.perf_counter()
-    mm_pipe = build_mimicmotion_pipeline(args.mm_tar, scratch, "cuda")
+    extract_weights = not args.acceleration_sweep or args.sweep_point == next(iter(ACCEL_CONFIGS))
+    mm_pipe = build_mimicmotion_pipeline(args.mm_tar, scratch, extract_weights=extract_weights)
     load_s = time.perf_counter() - t0
 
     dispatch = json.loads((stage / "dispatch.json").read_text()) if (stage / "dispatch.json").exists() else {}
@@ -291,8 +297,11 @@ def run_ablation(args: argparse.Namespace) -> None:
                 b, _ = render_mimicmotion(*short_args, **render_kwargs)
                 determinism[backbone] = int(np.max(np.abs(a.astype(np.int16) - b.astype(np.int16))))
 
+            if args.acceleration_sweep:
+                print(f"{stage_name}: {backbone}/{unit} render", flush=True)
             crops, render_s = render_mimicmotion(*render_args, **render_kwargs)
             if stage_name == "smoke" and args.acceleration_sweep:
+                print(f"{stage_name}: {backbone}/{unit} determinism repeat", flush=True)
                 repeated, _ = render_mimicmotion(*render_args, **render_kwargs)
                 key = f"{backbone}/{unit}"
                 determinism[key] = int(np.max(np.abs(crops.astype(np.int16) - repeated.astype(np.int16))))
@@ -346,7 +355,7 @@ def run_ablation(args: argparse.Namespace) -> None:
         "device": torch.cuda.get_device_name(0),
         "gpu_peak_mib": torch.cuda.max_memory_allocated() / 2**20,
         "timing_contaminated": timing_contaminated,
-        "model_load_seconds": {BACKBONE_NAME: load_s},
+        "model_load_seconds": dict.fromkeys(configs, load_s),
         "determinism_max_abs_diff": determinism,
         "inference_config": inference_config,
         "carrier_sha256": CARRIER_SHA256,
@@ -354,6 +363,35 @@ def run_ablation(args: argparse.Namespace) -> None:
         "ddim30_48f_seconds_ref": DDIM30_48F_SECONDS,
         "records": run_records,
     }
+    if args.acceleration_sweep:
+        point_path = scratch / f"{args.sweep_point}.json"
+        point_path.write_text(json.dumps(summary) + "\n")
+    else:
+        publish_summary(summary, stage, pub)
+
+
+def run_acceleration_sweep() -> None:
+    stage = Path(os.environ["PS_STAGE_DIR"])
+    scratch = Path(os.environ["PS_SCRATCH_DIR"])
+    command = [sys.executable, "-X", "faulthandler", "-m", "experiments.tennis.tomm_backbone_mimicmotion_generate", *sys.argv[1:]]
+    results = []
+    for point in ACCEL_CONFIGS:
+        context = subprocess.run([*command, "--sweep-point", point], check=False)
+        if context.returncode != 0:
+            raise RuntimeError(f"{point} child process exited with {context.returncode}")
+        results.append(json.loads((scratch / f"{point}.json").read_text()))
+
+    summary = {
+        **results[0],
+        "gpu_peak_mib": max(result["gpu_peak_mib"] for result in results),
+        "model_load_seconds": {name: seconds for result in results for name, seconds in result["model_load_seconds"].items()},
+        "determinism_max_abs_diff": {name: diff for result in results for name, diff in result["determinism_max_abs_diff"].items()},
+        "records": [record for result in results for record in result["records"]],
+    }
+    publish_summary(summary, stage, scratch / "publish")
+
+
+def publish_summary(summary: dict[str, Any], stage: Path, pub: Path) -> None:
     text = json.dumps(summary, indent=2) + "\n"
     (pub / "multi_backbone_summary.json").write_text(text)
     (stage / "multi_backbone_summary.json").write_text(text)
@@ -439,6 +477,7 @@ def main() -> None:
     p.add_argument("--guidance-scale", type=float, default=2.0)
     p.add_argument("--acceleration-sweep", action="store_true")
     p.add_argument("--mm-tar-sha256")
+    p.add_argument("--sweep-point", choices=ACCEL_CONFIGS, help=argparse.SUPPRESS)
     p.add_argument("--validate", action="store_true")
     if sys.argv[1:] == ["--validate"]:
         stage = Path(os.environ["PS_STAGE_DIR"])
@@ -448,6 +487,8 @@ def main() -> None:
         args = p.parse_args()
         if args.validate:
             validate(args)
+        elif args.acceleration_sweep and args.sweep_point is None:
+            run_acceleration_sweep()
         else:
             run_ablation(args)
 
