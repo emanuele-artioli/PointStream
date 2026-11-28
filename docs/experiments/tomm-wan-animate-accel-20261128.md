@@ -73,6 +73,7 @@ No adapter or weight downloads, training, or schedule search.
 |---|---|---|---|---:|
 | Exclusive Ada generation | `20261128T122109Z-a5eca826` | Failed on runtime forecast | 2026-11-28 13:10 | 1,800 s |
 | Exclusive Ada generation retry | `20261128T123306Z-f4c4c25a` | Expired before GPU claim | 2026-11-28 13:16 | 2,160 s |
+| Renewed Ada admission | `20261128T191113Z-5218a9ba` | Pending | 2026-11-28 20:30 | 2,160 s |
 | Paired CPU scoring | Pending | Depends on verified generation | Pending | CPU only |
 
 Generation snapshot commit `b80f1fa89e6ccc013686bd2d9c4691951106aebd`,
@@ -117,3 +118,11 @@ eligible hosts responded and all four Ada devices were occupied. Submit
 one new request for the unexecuted retry with a later deadline
 (2026-11-28 20:30 UTC). The runtime limits, inputs, workload, validation
 and cumulative reserved GPU budget stay as recorded for the retry.
+
+Renewed request commit `c2c9768cb7dd3453845ab653ac1c86bfb39fac95`,
+snapshot SHA256 `877fe1a2513f3c40c702e48b6c2033791d492f4ea7bd1e43a77c361d4e7404e6`,
+with no worktree patch. Fleet spec SHA256
+`2f2f59d3044aedc031c8feeec2a4c10f6eb382a92b8170f21b28986d34828fce`.
+Result path
+`/home/itec/emanuele/Datasets/pointstream-data/jobs/fleet/inbox/20261128T191113Z-5218a9ba/`.
+CPU scoring remains conditional on the verified 48-frame generation archive.
