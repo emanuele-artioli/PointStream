@@ -146,7 +146,8 @@ Use the same source masks, scores and denominators as the Track B receipt.
 | Resumed correctness and timing pilot | `20261128T191038Z-0caa469d` | `f2eb088b41d265432bf1baaeb3203b35a4605ab6` | Expired before admission (0 GPU-hours) | 1,420 s |
 | Correctness and timing pilot after idle GPU observed | `20261128T205008Z-37125918` | `3def90f9b40eefeefd6e398f64678594fdcd5b89` | Failed before optimizer ran | 1,420 s |
 | Pilot with full source snapshot | `20261128T205239Z-9a5e317b` | `3def90f9b40eefeefd6e398f64678594fdcd5b89` | Completed 10 steps, replay gate failed | 1,420 s |
-| Repaired production replay and pilot, shared Ada | `20261128T205850Z-e4510da6` | `1f427b923fb23c1a64cc46612d84bd0fc6ea448d` | Submitted | 1,420 s |
+| Repaired production replay and pilot, shared Ada | `20261128T205850Z-e4510da6` | `1f427b923fb23c1a64cc46612d84bd0fc6ea448d` | Passed and published step 32 | 1,420 s |
+| Shared training through step 250 | `20261128T225536Z-1590c97a` | `b4da25d24ea295d15e39577bb7cd1b01e73e111f` | Pending memory admission | 2,200 s |
 
 Pilot specification SHA256
 `c434ad0d58453f72ed81acc492643270baa97e98914b5e24a05a9d9035e38ade`,
@@ -238,3 +239,38 @@ The shared pilot is `20261128T205850Z-e4510da6` (deadline
 source archive SHA256
 `82122882897b5d0d91f558d61878626180a69116164675bfaf870fe515f13e38`.
 Receipts are under `jobs/fleet/inbox/20261128T205850Z-e4510da6/`.
+
+### 2026-11-29 — Shared pilot result and training promotion
+
+The shared Ada job completed the smoke and 32-step pilot on gpu6.
+Checkpoint restoration was bitwise exact, both repeated seeded renders
+had maximum pixel difference 0, and the peak reserved memory was 35.10 GiB.
+Pilot fixed dev loss fell from 0.43568 to 0.40229. Its median/p95 step
+time was 4.88/5.53 s under sharing. Use that timing only to plan the budget.
+The shared pilot held the GPU for 403.58 s. The confirmed total across
+all requests so far is 504.65 s (0.14018 GPU-hours).
+
+Resume the published step-32 checkpoint, archive SHA256
+`124b9e6cdc528e47f7c443e2594d2888460acae21d6b55074e9c8741d529c931`,
+adapter SHA256
+`7d44c0214bf41e1b5810c40fdd420dd92127cb81ac6884e6d13e7ce27d65a645`.
+Plan stages ending at steps 250, 500, 750 and 1,000. Select only between
+the 500- and 1,000-step checkpoints, by the frozen Dubai probe. At the
+pilot p95, the remaining 968 updates take about 89 min. The measured
+startup, replay and fleet overhead leave an estimated total under 120 min
+for the pilot and the four training jobs. Recalculate from each receipt.
+The new stage's full timeout is 1,610 s.
+
+The new probe found four busy Ada devices with at most 26,311 MiB free.
+None meets the 40,960 MiB shared reservation. Three A6000s were busy
+with at most 35,989 MiB free, below the measured peak plus margin.
+The A6000 path needs exclusive first qualification when capacity permits.
+Keep the current stage eligible for both Ada hosts.
+[Step 250 training specification](tomm-mimicmotion-lora-20261128-train-250-spec.json)
+
+Step-250 job `20261128T225536Z-1590c97a` has deadline `2026-11-28T23:40:32Z`.
+Spec SHA256 `b0c876488d61a3c7a000975d26c0fe4d69951f4d81f5af2f154955429419bb34`.
+Source archive SHA256
+`51fa3612e652bfc494dcd1cc7939c226e19ad5c205a58e3f90d49ad0d4bc8e0d`.
+Receipts are under `jobs/fleet/inbox/20261128T225536Z-1590c97a/`.
+Check the saved job before submitting any successor.
