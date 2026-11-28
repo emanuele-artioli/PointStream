@@ -75,7 +75,7 @@ No adapter or weight downloads, training, or schedule search.
 | Exclusive Ada generation retry | `20261128T123306Z-f4c4c25a` | Expired before GPU claim | 2026-11-28 13:16 | 2,160 s |
 | Renewed Ada admission | `20261128T191113Z-5218a9ba` | Expired before GPU claim | 2026-11-28 20:30 | 2,160 s |
 | Ada sweep after idle probe | `20261128T205638Z-c69546ef` | Complete and verified | 2026-11-28 22:10 | 2,160 s |
-| Paired CPU scoring | Pending | Depends on verified generation | Pending | CPU only |
+| Paired CPU scoring | `20261128T225607Z-b7888595` | Submitted | 2026-11-28T23:39:49Z | 2,300 s CPU only |
 
 Generation snapshot commit `b80f1fa89e6ccc013686bd2d9c4691951106aebd`,
 SHA256 `cdeb45699a877d20d6134982bbacd63a82a28c7c09a366f5806eb0eba0a59dc3`,
@@ -164,3 +164,12 @@ Render times were 268.546 s at 10 steps and 229.730 s at 8 steps.
 The successful supervisor held the GPU for 965.6 s. Together with the
 initial smoke attempt, observed supervisor time was 1,308.3 s
 (0.3634 GPU-hours). Both expired requests ended before a claim.
+
+## Paired CPU scoring
+
+Request `20261128T225607Z-b7888595` uses commit
+`47b54efad4c5925e6f8edcbe09fd0a62e13d95ae`, clean snapshot SHA256
+`fec7cbfddd4adc139bf131b92dc3c66d19606ee40db990f20b408521bc7f9c64`,
+and fleet spec SHA256 `7134837a8926e07e39d531a4e876fb9099ee0c347b271b361ded458ce26ddcd0`.
+Result path
+`/home/itec/emanuele/Datasets/pointstream-data/jobs/fleet/inbox/20261128T225607Z-b7888595/`.
