@@ -21,6 +21,7 @@ import torch
 
 from experiments.tennis import common_player_packet as packet
 from experiments.tennis import k6b
+from experiments.tennis.tomm_backbone_mimicmotion_generate import LORA_OPERATING_POINTS
 from experiments.tennis.player_requalification import sha256
 from experiments.tennis.tomm_v5_pareto_pilot import CARRIER_SHA256, smooth_keypoints
 from experiments.tennis.tomm_v5_score import (
@@ -44,6 +45,7 @@ sys.path.insert(0, str(CARD))
 from score_native import get_support, tensor  # noqa: E402
 
 YOLO_POSE_SHA256 = "08ed9e01d22a6f248b04f2f9992016aca9a32250b9ab57057d886a09d026700d"
+FROZEN_MASK_RLE_SHA256 = "cfd651ca9db4898a28bed6a450e4774fff2c8acefe034d91a6eda28e46828b7e"
 DDIM30_48F_SECONDS = 674.4665817180066
 COCO_SIGMAS = np.array(
     [
@@ -107,6 +109,80 @@ def discover_backbones(gen_dir: Path, roles: tuple[str, ...]) -> tuple[list[str]
     return backbones, summary
 
 
+def verify_lora_generation(
+    gen_pub: Path,
+    summary: dict[str, Any],
+    backbones: list[str],
+    execution_path: Path,
+    decoded: Any,
+) -> dict[str, Any]:
+    execution = json.loads(execution_path.read_text())
+    if (
+        execution["timing_contaminated"] is not False
+        or execution["gpu_sharing"]["mode"] != "exclusive"
+        or execution["exit_code"] != 0
+        or summary["timing_contaminated"] is not False
+        or "RTX 6000 Ada" not in summary["device"]
+    ):
+        raise ValueError("LoRA timing evidence requires successful exclusive RTX 6000 Ada execution")
+    if (
+        set(backbones) != set(LORA_OPERATING_POINTS)
+        or summary["stage"] != "full"
+        or summary["event"] != "match102"
+        or summary["frames"] != 48
+        or summary["carrier_sha256"] != CARRIER_SHA256
+        or summary["lora_merged"] is not True
+        or summary["inference_config"]["steps"] != LORA_OPERATING_POINTS
+    ):
+        raise ValueError("LoRA archive differs from the frozen generation configuration")
+
+    expected = {
+        (backbone, f"match102_{role}")
+        for backbone in LORA_OPERATING_POINTS
+        for role in ("near", "far")
+    }
+    records = summary["records"]
+    if len(records) != len(expected) or {(r["backbone"], r["unit"]) for r in records} != expected:
+        raise ValueError("LoRA archive lacks both frozen roles for both operating points")
+    for record in records:
+        backbone, unit = record["backbone"], record["unit"]
+        path = gen_pub / backbone / f"{unit}.npz"
+        if (
+            record["frames"] != 48
+            or record["steps"] != LORA_OPERATING_POINTS[backbone]
+            or record["timing_contaminated"] is not False
+            or record["npz_relpath"] != f"{backbone}/{unit}.npz"
+            or record["npz_sha256"] != sha256(path)
+            or record["seed"] != decoded[unit][0]["seed"]
+            or not math.isfinite(record["render_seconds"])
+            or record["render_seconds"] <= 0
+        ):
+            raise ValueError(f"Invalid LoRA render receipt for {backbone}/{unit}")
+        with np.load(path) as crops:
+            wire = decoded[unit][0]
+            if (
+                crops["crops"].shape != (48, 784, 512, 3)
+                or crops["crops"].dtype != np.uint8
+                or not np.array_equal(crops["t"], wire["t"][:48])
+                or not np.array_equal(crops["box"], wire["boxes"][:48])
+            ):
+                raise ValueError(f"LoRA renders do not align with the frozen carrier for {backbone}/{unit}")
+    return {
+        "lora_sha256": summary["lora_sha256"],
+        "generation_execution_sha256": sha256(execution_path),
+        "generation_records": records,
+        "mm_tar_sha256": summary["mm_tar_sha256"],
+        "scoring_input_sha256": {
+            "pixels": PIXELS_SHA256,
+            "features": FEATURES_SHA256,
+            "witness": WITNESS_SHA256,
+            "vgg": VGG_SHA256,
+            "alexnet": ALEXNET_SHA256,
+            "yolo_pose": YOLO_POSE_SHA256,
+        },
+    }
+
+
 def score_run(args: argparse.Namespace) -> dict[str, Any]:
     cv2.setNumThreads(1)
     torch.set_num_threads(1)
@@ -152,6 +228,16 @@ def score_run(args: argparse.Namespace) -> dict[str, Any]:
         backbones, gen_summary = discover_backbones(gen_dir, roles)
         if not backbones:
             raise ValueError("no complete backbone archives found")
+
+        lora_provenance: dict[str, Any] = {}
+        if gen_summary.get("lora_sha256") or args.generation_execution:
+            if not args.generation_execution:
+                raise ValueError("LoRA score requires the fleet generation execution receipt")
+            if support_hash != FROZEN_MASK_RLE_SHA256:
+                raise ValueError("LoRA score requires the frozen Track B mask support")
+            lora_provenance = verify_lora_generation(
+                gen_dir / "publish", gen_summary, backbones, args.generation_execution, decoded
+            )
 
         render_seconds_map: dict[str, float] = {}
         for rec in gen_summary.get("records", []):
@@ -332,6 +418,7 @@ def score_run(args: argparse.Namespace) -> dict[str, Any]:
             }
 
     result = {
+        **lora_provenance,
         "event": "match102",
         "stage": stage_name,
         "frames": args.frames,
@@ -386,6 +473,7 @@ def main() -> None:
     for k in ("carrier", "pixels", "features", "witness", "vgg", "alexnet", "yolo-pose"):
         p.add_argument("--" + k, type=Path, required="--validate" not in sys.argv)
     p.add_argument("--frames", type=int, choices=(16, 48), default=48)
+    p.add_argument("--generation-execution", type=Path, help="full fleet execution.json for a LoRA generation archive")
     p.add_argument(
         "--expected-backbones",
         default="k6_ref_warp,aa_dpm10_ov8_smooth,cn_openpose_sd15_dpm10",

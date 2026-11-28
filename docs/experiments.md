@@ -220,6 +220,8 @@ and each object's representation is judged on both:
 
 ## Runs
 
+- [TOMM MimicMotion LoRA on held-out Shanghai](experiments/tomm-mimicmotion-lora-20261128.md)
+
 Run entries live in [experiments/](experiments/), one file per PLAN item,
 named by its code (`h5p.md`, `k6b-hands.md`, `environment-audit.md`), oldest
 entry first. To start an item, create its file with the header the others
