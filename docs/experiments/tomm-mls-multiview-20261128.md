@@ -20,8 +20,8 @@ This addresses the out-of-plane turn failure in the TOMM receiver-cost compariso
 |---|---|---|---|
 | Shanghai, K=1/2/3 | `20261128T122416Z-4f6db8c2` | `c2f1863770e29612ac993367fdaea3046235ca78` | Smoke rejected on gpu1 |
 | Shanghai retry, K=1/2/3 | `20261128T123108Z-31ae2163` | `04d8511bbf53fe28739c78c31aab570790458b60` | Completed on gpu5 |
-| Sydney, K=3 | `20261128T191221Z-29c72214` | `c2f3cef9c006c8f36ea513fd122bf9f8899c6f66` | Submitted to gpu3 |
-| Halle, K=3 | `20261128T191228Z-f4f55861` | `c2f3cef9c006c8f36ea513fd122bf9f8899c6f66` | Submitted to gpu1 |
+| Sydney, K=3 | `20261128T191221Z-29c72214` | `c2f3cef9c006c8f36ea513fd122bf9f8899c6f66` | Completed on gpu3 |
+| Halle, K=3 | `20261128T191228Z-f4f55861` | `c2f3cef9c006c8f36ea513fd122bf9f8899c6f66` | Completed on gpu1 |
 
 The Shanghai deadline is 2026-11-28 18:00 UTC. The publication root is
 `/home/itec/emanuele/Datasets/pointstream-data/jobs/fleet/inbox/20261128T122416Z-4f6db8c2/`;
@@ -53,3 +53,16 @@ Both multi-view arms passed through DISTS. K=3 improved DISTS by 0.0122146454 an
 [Verified Shanghai score receipt](tomm-mls-multiview-match102-scores.json), SHA256 `c2ff946dcb8ef3aba2cee44bb6b80c1a01514f88d96c5a941dee9c864b713048`.
 
 Stage 2 uses frozen snapshot SHA256 `055086a5650c5a29fc439b5b9d753fecca5bb51051d07bd9b87a76ef033d9045` with an empty code patch. Each job publishes matching smoke and full receipts under its fleet inbox directory as `tomm-mls-multiview-<match>-scores.json`. The job cap is 2,900 seconds per match with zero GPU-hours. Codec and metric code match the Shanghai retry.
+
+### Sydney and Halle replication
+
+Each 16-frame smoke passed with pixel max absolute difference zero. Full jobs scored all 240 frames, yielding 480 player frames for masked DISTS and 48 player frames for YOLO pose recall. Each receiver used one pinned CPU, zero GPU-hours, zero receiver SAM calls, and zero additional warm bytes.
+
+| Match | Historical K=1 DISTS | K=3 DISTS | Historical K=1 pose recall | K=3 pose recall | K=3 receiver fps | Extra AVIF Q90 bytes | Total extra cold bytes |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Sydney | 0.3538014269 | 0.3202105064 | 20/48 (41.6667%) | 24/48 (50.0000%) | 26.5005 | 81,382 | 82,109 |
+| Halle | 0.3425108691 | 0.3251156315 | 25/48 (52.0833%) | 26/48 (54.1667%) | 25.9462 | 83,277 | 84,002 |
+
+K=3 reduced DISTS by 0.0335909205 on Sydney and 0.0173952376 on Halle. Those changes and Shanghai's paired improvement cleared the 0.010 quality trigger across all three broadcasts. The Sydney and Halle K=1 scores come from prior runs on the same inputs and respective CPU hosts. Their prior timing excludes some of the initialization measured here. All K=3 runs exceeded 25 fps. Shanghai and Halle also exceeded their native cadence, while Sydney sustained 26.5005 fps for 60 fps source footage. These are whole-shot results. They leave the turn-specific contribution and temporal fidelity unmeasured.
+
+The verified full score receipts are [Sydney](tomm-mls-multiview-match127-scores.json), SHA256 `bb27caa953e4843335c82215fbf058dd66e17f0acafd4b131ec20e78be600b40`, and [Halle](tomm-mls-multiview-match105-scores.json), SHA256 `8f0d85813d8d8d865b1cf16ac39aad7497a57bb51aa6bb96ceb1c79e5ebb7a48`. Both full receipts passed the Stage 2 validator locally after SHA256 verification against their fleet exports. Ruff and mypy passed again on the completed branch, with 68 focused tests passing and one skipped.
