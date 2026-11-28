@@ -74,6 +74,7 @@ No adapter or weight downloads, training, or schedule search.
 | Exclusive Ada generation | `20261128T122109Z-a5eca826` | Failed on runtime forecast | 2026-11-28 13:10 | 1,800 s |
 | Exclusive Ada generation retry | `20261128T123306Z-f4c4c25a` | Expired before GPU claim | 2026-11-28 13:16 | 2,160 s |
 | Renewed Ada admission | `20261128T191113Z-5218a9ba` | Expired before GPU claim | 2026-11-28 20:30 | 2,160 s |
+| Ada sweep after idle probe | `20261128T205638Z-c69546ef` | Submitted | 2026-11-28 22:10 | 2,160 s |
 | Paired CPU scoring | Pending | Depends on verified generation | Pending | CPU only |
 
 Generation snapshot commit `b80f1fa89e6ccc013686bd2d9c4691951106aebd`,
@@ -139,3 +140,10 @@ A shared Ada run would support separately labeled quality scores and
 could not establish speedup. An exclusive RTX A6000 run would require a
 new SM 8.6 model smoke and a 20-step control on the same device for a
 timing comparison. On this probe all A6000 devices had active processes.
+
+Request `20261128T205638Z-c69546ef` uses commit
+`654a4b6d0424cafab5cc9e02960ed5b3b048a59a`, clean snapshot SHA256
+`fe8ba80cc2bd6df97926113adc7f88d7fe9729b3ee6cf4606e3f181b552056bd`,
+and fleet spec SHA256 `6a16d87bbe215c5f794a70100e8828f686729ba1cc0f7dd9af84d851591f50d4`.
+Result path
+`/home/itec/emanuele/Datasets/pointstream-data/jobs/fleet/inbox/20261128T205638Z-c69546ef/`.
