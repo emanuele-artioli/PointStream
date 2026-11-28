@@ -74,7 +74,7 @@ No adapter or weight downloads, training, or schedule search.
 | Exclusive Ada generation | `20261128T122109Z-a5eca826` | Failed on runtime forecast | 2026-11-28 13:10 | 1,800 s |
 | Exclusive Ada generation retry | `20261128T123306Z-f4c4c25a` | Expired before GPU claim | 2026-11-28 13:16 | 2,160 s |
 | Renewed Ada admission | `20261128T191113Z-5218a9ba` | Expired before GPU claim | 2026-11-28 20:30 | 2,160 s |
-| Ada sweep after idle probe | `20261128T205638Z-c69546ef` | Submitted | 2026-11-28 22:10 | 2,160 s |
+| Ada sweep after idle probe | `20261128T205638Z-c69546ef` | Complete and verified | 2026-11-28 22:10 | 2,160 s |
 | Paired CPU scoring | Pending | Depends on verified generation | Pending | CPU only |
 
 Generation snapshot commit `b80f1fa89e6ccc013686bd2d9c4691951106aebd`,
@@ -147,3 +147,20 @@ Request `20261128T205638Z-c69546ef` uses commit
 and fleet spec SHA256 `6a16d87bbe215c5f794a70100e8828f686729ba1cc0f7dd9af84d851591f50d4`.
 Result path
 `/home/itec/emanuele/Datasets/pointstream-data/jobs/fleet/inbox/20261128T205638Z-c69546ef/`.
+
+## Verified generation
+
+The sweep ran on gpu6 Ada index 1 (GPU UUID
+`GPU-ef96fc4f-134e-4c01-290e-9a6c8bbef553`). The baseline used Ada
+index 0 on the same host. The repeat smokes were pixel-identical,
+and both fleet execution receipts recorded exclusive,
+uncontaminated timing. Full peak CUDA memory was 37,382 MiB allocated
+and 38,622 MiB reserved. The full run exercised 4,444 native Flash SDPA
+calls. All four 48-frame player tracks, hashes, shapes, paired ticks and
+boxes passed archive verification. The generation archive SHA256 is
+`c1dc8f5b7086ad4f2724630b369d30f317b9e5ae3045d61aca43c3c9ed41d130`.
+
+Render times were 268.546 s at 10 steps and 229.730 s at 8 steps.
+The successful supervisor held the GPU for 965.6 s. Together with the
+initial smoke attempt, observed supervisor time was 1,308.3 s
+(0.3634 GPU-hours). Both expired requests ended before a claim.
