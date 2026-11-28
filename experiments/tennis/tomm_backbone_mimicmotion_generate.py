@@ -31,6 +31,13 @@ INFER_W = 512
 INFER_H = 768  # Exact multiple of 64 for 3-level SVD-XT UNet (nearest to 512x784)
 OUT_W = 512
 OUT_H = 784
+DEFAULT_SIZE = (INFER_W, INFER_H)
+FAR_SMALL_SIZE = (384, 576)
+ACCEL_CONFIGS = {
+    "mm_s15": (15, DEFAULT_SIZE),
+    "mm_s12": (12, DEFAULT_SIZE),
+    "mm_s12_asym": (12, FAR_SMALL_SIZE),
+}
 
 
 def build_mimicmotion_pipeline(
@@ -129,8 +136,8 @@ def build_mimicmotion_pipeline(
     return pipe
 
 
-def _prepare_pose_tensor(poses_rgb: np.ndarray) -> Any:
-    """Convert (N, 784, 512, 3) k6b.pose_map RGB frames to MimicMotion (N+1, 3, 768, 512) fp16 tensor in [-1, 1].
+def _prepare_pose_tensor(poses_rgb: np.ndarray, size: tuple[int, int]) -> Any:
+    """Convert (N, 784, 512, 3) k6b.pose_map RGB frames to MimicMotion (N+1, 3, H, W) fp16 tensor in [-1, 1].
 
     MimicMotion's dwpose/util.py draws openpose colors onto a BGR canvas and converts BGR->RGB,
     so reversing the RGB channels of k6b.pose_map reproduces MimicMotion's exact PoseNet color convention.
@@ -138,11 +145,12 @@ def _prepare_pose_tensor(poses_rgb: np.ndarray) -> Any:
     """
     import torch
 
+    width, height = size
     n_frames = len(poses_rgb)
-    resized = np.empty((n_frames + 1, 3, INFER_H, INFER_W), dtype=np.float32)
+    resized = np.empty((n_frames + 1, 3, height, width), dtype=np.float32)
     for idx in range(n_frames):
         # Convert to MimicMotion's BGR2RGB channel convention and resize to (512, 768)
-        pose_mm = cv2.resize(poses_rgb[idx][:, :, ::-1], (INFER_W, INFER_H), interpolation=cv2.INTER_LINEAR)
+        pose_mm = cv2.resize(poses_rgb[idx][:, :, ::-1], size, interpolation=cv2.INTER_LINEAR)
         resized[idx + 1] = pose_mm.transpose(2, 0, 1)
     resized[0] = resized[1]
     return torch.from_numpy(resized / 127.5 - 1.0).to(dtype=torch.float16)
@@ -158,12 +166,13 @@ def render_mimicmotion(
     noise_aug_strength: float = 0.0,
     fps: int = 7,
     decode_chunk_size: int = 8,
+    size: tuple[int, int] = DEFAULT_SIZE,
 ) -> tuple[np.ndarray, float]:
     import torch
     from PIL import Image
 
-    ref_img = Image.fromarray(reference).resize((INFER_W, INFER_H), Image.Resampling.BILINEAR)
-    pose_pixels = _prepare_pose_tensor(poses)
+    ref_img = Image.fromarray(reference).resize(size, Image.Resampling.BILINEAR)
+    pose_pixels = _prepare_pose_tensor(poses, size)
     num_frames = int(pose_pixels.shape[0])  # N + 1 (frame 0 = reference anchor)
     tile_size = min(72, num_frames)
     tile_overlap = min(6, max(1, tile_size - 1))
@@ -178,8 +187,8 @@ def render_mimicmotion(
             num_frames=num_frames,
             tile_size=tile_size,
             tile_overlap=tile_overlap,
-            height=INFER_H,
-            width=INFER_W,
+            height=size[1],
+            width=size[0],
             fps=fps,
             noise_aug_strength=noise_aug_strength,
             num_inference_steps=steps,
@@ -223,9 +232,18 @@ def run_ablation(args: argparse.Namespace) -> None:
     total_mib = torch.cuda.get_device_properties(0).total_memory
     torch.cuda.set_per_process_memory_fraction(min(1.0, limit_mib * 2**20 / total_mib))
 
+    mm_tar_sha256 = sha256(args.mm_tar)
+    if args.acceleration_sweep and mm_tar_sha256 != args.mm_tar_sha256:
+        raise ValueError("MimicMotion staged archive SHA-256 mismatch")
+
     _, _, decoded = packet.unpack(args.carrier.read_bytes())
     requested_units = [u.strip() for u in args.units.split(",") if u.strip()]
-    units = [requested_units[0]] if stage_name == "smoke" else requested_units
+    configs = ACCEL_CONFIGS if args.acceleration_sweep else {BACKBONE_NAME: (args.steps, DEFAULT_SIZE)}
+    if args.acceleration_sweep and requested_units != ["match102_near", "match102_far"]:
+        raise ValueError("acceleration sweep requires both match102 players in near/far order")
+    units = requested_units
+    if stage_name == "smoke" and not args.acceleration_sweep:
+        units = requested_units[:1]
 
     unit_inputs: dict[str, dict[str, Any]] = {}
     for unit in units:
@@ -255,63 +273,71 @@ def run_ablation(args: argparse.Namespace) -> None:
     mm_pipe = build_mimicmotion_pipeline(args.mm_tar, scratch, "cuda")
     load_s = time.perf_counter() - t0
 
-    if stage_name == "smoke":
-        u0 = unit_inputs[units[0]]
-        a, _ = render_mimicmotion(
-            mm_pipe,
-            u0["ref_crop"],
-            u0["smooth_poses"][:4],
-            u0["seed"],
-            steps=args.steps,
-            guidance_scale=args.guidance_scale,
-        )
-        b, _ = render_mimicmotion(
-            mm_pipe,
-            u0["ref_crop"],
-            u0["smooth_poses"][:4],
-            u0["seed"],
-            steps=args.steps,
-            guidance_scale=args.guidance_scale,
-        )
-        determinism[BACKBONE_NAME] = int(np.max(np.abs(a.astype(np.int16) - b.astype(np.int16))))
-
     dispatch = json.loads((stage / "dispatch.json").read_text()) if (stage / "dispatch.json").exists() else {}
-    timing_contaminated = dispatch.get("gpu_sharing", {}).get("mode") == "shared"
+    sharing = dispatch.get("gpu_sharing", {}).get("mode")
+    if args.acceleration_sweep and sharing != "exclusive":
+        raise ValueError("acceleration timing requires an exclusive GPU claim")
+    timing_contaminated = sharing == "shared"
 
-    for unit in units:
-        u = unit_inputs[unit]
-        crops, render_s = render_mimicmotion(
-            mm_pipe,
-            u["ref_crop"],
-            u["smooth_poses"],
-            u["seed"],
-            steps=args.steps,
-            guidance_scale=args.guidance_scale,
-        )
-        distinct = len({hashlib.sha256(c.tobytes()).hexdigest() for c in crops})
-        out_dir = pub / BACKBONE_NAME
-        out_dir.mkdir(parents=True, exist_ok=True)
-        npz_path = out_dir / f"{unit}.npz"
-        np.savez_compressed(npz_path, t=u["ticks"], box=u["boxes"], crops=crops)
-        run_records.append(
-            {
-                "backbone": BACKBONE_NAME,
-                "unit": unit,
-                "frames": args.frames,
-                "seed": u["seed"],
-                "render_seconds": render_s,
-                "sec_per_frame": render_s / args.frames,
-                "distinct_frames": distinct,
-                "timing_contaminated": timing_contaminated,
-                "npz_relpath": f"{BACKBONE_NAME}/{unit}.npz",
-                "npz_sha256": sha256(npz_path),
-            }
-        )
+    for backbone, (steps, far_size) in configs.items():
+        for unit in units:
+            u = unit_inputs[unit]
+            size = far_size if unit == "match102_far" else DEFAULT_SIZE
+            render_args = (mm_pipe, u["ref_crop"], u["smooth_poses"], u["seed"])
+            render_kwargs: dict[str, Any] = {"steps": steps, "guidance_scale": args.guidance_scale, "size": size}
+            if stage_name == "smoke" and not args.acceleration_sweep:
+                short_args = (mm_pipe, u["ref_crop"], u["smooth_poses"][:4], u["seed"])
+                a, _ = render_mimicmotion(*short_args, **render_kwargs)
+                b, _ = render_mimicmotion(*short_args, **render_kwargs)
+                determinism[backbone] = int(np.max(np.abs(a.astype(np.int16) - b.astype(np.int16))))
+
+            crops, render_s = render_mimicmotion(*render_args, **render_kwargs)
+            if stage_name == "smoke" and args.acceleration_sweep:
+                repeated, _ = render_mimicmotion(*render_args, **render_kwargs)
+                key = f"{backbone}/{unit}"
+                determinism[key] = int(np.max(np.abs(crops.astype(np.int16) - repeated.astype(np.int16))))
+
+            if crops.shape != (args.frames, OUT_H, OUT_W, 3) or crops.dtype != np.uint8:
+                raise ValueError(f"{backbone}/{unit} returned invalid crops")
+            distinct = len({hashlib.sha256(c.tobytes()).hexdigest() for c in crops})
+            check_render(args.frames, render_s, distinct)
+            out_dir = pub / backbone
+            out_dir.mkdir(parents=True, exist_ok=True)
+            npz_path = out_dir / f"{unit}.npz"
+            np.savez_compressed(npz_path, t=u["ticks"], box=u["boxes"], crops=crops)
+            run_records.append(
+                {
+                    "backbone": backbone,
+                    "unit": unit,
+                    "frames": args.frames,
+                    "seed": u["seed"],
+                    "steps": steps,
+                    "infer_width": size[0],
+                    "infer_height": size[1],
+                    "render_seconds": render_s,
+                    "sec_per_frame": render_s / args.frames,
+                    "distinct_frames": distinct,
+                    "timing_contaminated": timing_contaminated,
+                    "npz_relpath": f"{backbone}/{unit}.npz",
+                    "npz_sha256": sha256(npz_path),
+                }
+            )
 
     del mm_pipe
     gc.collect()
     torch.cuda.empty_cache()
 
+    inference_config: dict[str, Any] = {
+        "out_width": OUT_W,
+        "out_height": OUT_H,
+        "guidance_scale": args.guidance_scale,
+        "noise_aug_strength": 0.0,
+        "fps": 7,
+        "decode_chunk_size": 8,
+        "dtype": "float16",
+    }
+    if not args.acceleration_sweep:
+        inference_config.update(infer_width=INFER_W, infer_height=INFER_H, steps=args.steps)
     summary = {
         "event": "match102",
         "stage": stage_name,
@@ -322,20 +348,9 @@ def run_ablation(args: argparse.Namespace) -> None:
         "timing_contaminated": timing_contaminated,
         "model_load_seconds": {BACKBONE_NAME: load_s},
         "determinism_max_abs_diff": determinism,
-        "inference_config": {
-            "infer_width": INFER_W,
-            "infer_height": INFER_H,
-            "out_width": OUT_W,
-            "out_height": OUT_H,
-            "steps": args.steps,
-            "guidance_scale": args.guidance_scale,
-            "noise_aug_strength": 0.0,
-            "fps": 7,
-            "decode_chunk_size": 8,
-            "dtype": "float16",
-        },
+        "inference_config": inference_config,
         "carrier_sha256": CARRIER_SHA256,
-        "mm_tar_sha256": sha256(args.mm_tar),
+        "mm_tar_sha256": mm_tar_sha256,
         "ddim30_48f_seconds_ref": DDIM30_48F_SECONDS,
         "records": run_records,
     }
@@ -350,7 +365,12 @@ def run_ablation(args: argparse.Namespace) -> None:
     tmp.rename(archive)
 
 
-def validate(_args: argparse.Namespace) -> None:
+def check_render(frames: int, render_seconds: float, distinct_frames: int) -> None:
+    if distinct_frames < frames - 1 or not math.isfinite(render_seconds) or render_seconds <= 0:
+        raise ValueError(f"invalid render: {distinct_frames}/{frames} distinct frames in {render_seconds} s")
+
+
+def validate(args: argparse.Namespace) -> None:
     stage = Path(os.environ["PS_STAGE_DIR"])
     stage_name = os.environ["PS_STAGE"]
     expected = {"smoke": 16, "full": 48}[stage_name]
@@ -358,17 +378,36 @@ def validate(_args: argparse.Namespace) -> None:
     assert data["frames"] == expected
     records = data["records"]
     backbones = {r["backbone"] for r in records}
-    assert backbones == {BACKBONE_NAME}
-    expected_units = 1 if stage_name == "smoke" else 2
-    assert len(records) == expected_units
+    configs = ACCEL_CONFIGS if args.acceleration_sweep else {BACKBONE_NAME: (args.steps, DEFAULT_SIZE)}
+    units = [u.strip() for u in args.units.split(",") if u.strip()]
+    if stage_name == "smoke" and not args.acceleration_sweep:
+        units = units[:1]
+    expected_pairs = {(name, unit) for name in configs for unit in units}
+    assert len(records) == len(expected_pairs)
+    assert {(r["backbone"], r["unit"]) for r in records} == expected_pairs
+    assert data["carrier_sha256"] == CARRIER_SHA256
+    assert data["timing_contaminated"] is False
+    if args.acceleration_sweep:
+        execution = json.loads((stage / "execution.json").read_text())
+        assert execution["gpu_sharing"]["mode"] == "exclusive"
+        assert execution["timing_contaminated"] is False
+        assert data["device"] == "NVIDIA RTX 6000 Ada Generation"
+        assert 0 < data["gpu_peak_mib"] <= 32000
+        assert data["mm_tar_sha256"] == args.mm_tar_sha256
     for r in records:
+        steps, far_size = configs[r["backbone"]]
+        expected_size = far_size if r["unit"] == "match102_far" else DEFAULT_SIZE
+        assert (r["infer_width"], r["infer_height"]) == expected_size
+        assert r["steps"] == steps
         assert r["frames"] == expected
-        assert r["distinct_frames"] >= expected - 1
-        assert math.isfinite(r["render_seconds"]) and r["render_seconds"] > 0
+        check_render(expected, r["render_seconds"], r["distinct_frames"])
         assert r["timing_contaminated"] is False
     if stage_name == "smoke":
-        for name, diff in data["determinism_max_abs_diff"].items():
-            assert diff <= 1, f"determinism failed for {name}: max_abs_diff={diff}"
+        determinism = data["determinism_max_abs_diff"]
+        keys = {f"{name}/{unit}" for name, unit in expected_pairs} if args.acceleration_sweep else backbones
+        assert set(determinism) == keys
+        for name, diff in determinism.items():
+            assert 0 <= diff <= 1, f"determinism failed for {name}: max_abs_diff={diff}"
     Path(os.environ["PS_VALIDATION_PATH"]).write_text(
         json.dumps(
             {
@@ -398,6 +437,8 @@ def main() -> None:
     p.add_argument("--units", default="match102_near,match102_far")
     p.add_argument("--steps", type=int, default=25)
     p.add_argument("--guidance-scale", type=float, default=2.0)
+    p.add_argument("--acceleration-sweep", action="store_true")
+    p.add_argument("--mm-tar-sha256")
     p.add_argument("--validate", action="store_true")
     if sys.argv[1:] == ["--validate"]:
         stage = Path(os.environ["PS_STAGE_DIR"])
