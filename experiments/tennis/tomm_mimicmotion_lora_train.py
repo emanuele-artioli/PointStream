@@ -8,6 +8,7 @@ The adapter is PEFT-format safetensors, consumable with :func:`load_lora`.
 from __future__ import annotations
 
 import argparse
+import gc
 import hashlib
 import json
 import math
@@ -199,8 +200,12 @@ def validate(output: Path) -> None:
             or not math.isfinite(report["dev_loss"]) or report["dev_loss"] <= 0
             or report["dev_loss"] > 10 * report["initial_dev_loss"]):
         raise ValueError("invalid fixed dev loss")
-    if report["peak_bytes"] >= 36 * 2**30 or report["reload_max_abs_diff"] > 1:
-        raise ValueError("memory limit or adapter reload determinism failed")
+    if report["peak_bytes"] >= 36 * 2**30:
+        raise ValueError("peak GPU memory reached 36 GiB")
+    if report["adapter_roundtrip_exact"] is not True:
+        raise ValueError("LoRA checkpoint tensor round-trip failed")
+    if report["reload_max_abs_diff"] > 1:
+        raise ValueError(f"seeded production render difference: {report['reload_max_abs_diff']} > 1")
     if report["gpu_capability"] != [8, 9] or not report["checkpoint"].startswith("step-"):
         raise ValueError("Ada GPU or checkpoint missing")
     ckpt = output / report["checkpoint"]
@@ -216,7 +221,7 @@ def validate(output: Path) -> None:
     if not any(torch.count_nonzero(t).item() for k, t in tensors.items() if "lora_B" in k):
         raise ValueError("adapter contains no learned updates")
     if os.environ.get("PS_STAGE") == "smoke" and os.environ.get("PS_VALIDATION_PATH"):
-        Path(os.environ["PS_VALIDATION_PATH"]).write_text(json.dumps({"passed": True, "checks": {"checkpoint": report["checkpoint"], "steps": report["steps"], "dev_loss": report["dev_loss"], "peak_bytes": report["peak_bytes"], "reload_max_abs_diff": report["reload_max_abs_diff"]}}) + "\n")
+        Path(os.environ["PS_VALIDATION_PATH"]).write_text(json.dumps({"passed": True, "checks": {"checkpoint": report["checkpoint"], "steps": report["steps"], "dev_loss": report["dev_loss"], "peak_bytes": report["peak_bytes"], "adapter_roundtrip_exact": report["adapter_roundtrip_exact"], "reload_max_abs_diff": report["reload_max_abs_diff"]}}) + "\n")
     print("validation passed")
 
 
@@ -392,26 +397,45 @@ def train(args: argparse.Namespace) -> None:
     # The same fixed clip and noise probe before/after training.
     with torch.no_grad():
         dev_loss = float(loss_for_clip(pipe, dev, torch.Generator(device="cuda").manual_seed(args.seed + 1), dtype))
-    # Inference before and after adapter restore uses the same model and random seed.
-    from experiments.tennis.tomm_backbone_mimicmotion_generate import render_mimicmotion
-    rgb, pose = read_clip(records["dev"][0])
-    # The existing inference adapter supplies FP16 pose inputs.
-    for component in (pipe.vae, pipe.image_encoder, pipe.pose_net, pipe.unet):
-        component.to(dtype=torch.float16)
-    before, _ = render_mimicmotion(pipe, rgb[0], pose[:4], args.seed, pose_in_mimicmotion_rgb=True)
-    from peft import set_peft_model_state_dict
+    from peft import get_peft_model_state_dict, set_peft_model_state_dict
     from safetensors.torch import load_file
-    # Destroy adapter values first so this actually exercises restoration.
+
+    adapter_path = checkpoint / "adapter.safetensors"
+    saved = load_file(str(adapter_path), device="cpu")
+    live = get_peft_model_state_dict(pipe.unet)
+    if set(saved) != set(live) or any(not torch.equal(saved[k], v.detach().cpu()) for k, v in live.items()):
+        raise ValueError("serialized LoRA tensors differ from the trained adapter")
+    del live
+    # Restore into the original FP32 trainable adapter parameters before releasing the training model.
     with torch.no_grad():
         for name, parameter in pipe.unet.named_parameters():
             if "lora_" in name:
                 parameter.zero_()
-    set_peft_model_state_dict(pipe.unet, load_file(str(checkpoint / "adapter.safetensors")))
-    after, _ = render_mimicmotion(pipe, rgb[0], pose[:4], args.seed, pose_in_mimicmotion_rgb=True)
+    restored = set_peft_model_state_dict(pipe.unet, saved)
+    if restored.unexpected_keys or any("lora_" in key for key in restored.missing_keys):
+        raise ValueError("incomplete LoRA checkpoint restoration")
+    live = get_peft_model_state_dict(pipe.unet)
+    if set(saved) != set(live) or any(not torch.equal(saved[k], v.detach().cpu()) for k, v in live.items()):
+        raise ValueError("reloaded LoRA tensors differ from the saved adapter")
+
+    # Exercise the production FP16 base and merged adapter in a fresh pipeline.
+    # Converting the BF16 training base in-place would round the frozen weights twice.
+    del live, saved, optimizer, grads, loss
+    pipe = None
+    gc.collect()
+    torch.cuda.empty_cache()
+    from experiments.tennis.tomm_backbone_mimicmotion_generate import render_mimicmotion
+
+    inference = build_mimicmotion_pipeline(args.mm_tar, args.scratch, "cuda")
+    load_lora(inference.unet, adapter_path, merge=True)
+    inference.unet.eval()
+    rgb, pose = read_clip(records["dev"][0])
+    before, _ = render_mimicmotion(inference, rgb[0], pose[:4], args.seed, pose_in_mimicmotion_rgb=True)
+    after, _ = render_mimicmotion(inference, rgb[0], pose[:4], args.seed, pose_in_mimicmotion_rgb=True)
     diff = int(np.abs(before.astype(np.int16) - after.astype(np.int16)).max())
     report = {"steps": args.steps, "start_step": start, "losses": losses, "nonzero_gradient": nonzero, "dev_loss": dev_loss, "initial_dev_loss": initial_dev_loss,
               "peak_bytes": torch.cuda.max_memory_reserved(), "allocator_cap_bytes": cap_bytes, "gpu_name": torch.cuda.get_device_name(), "gpu_capability": list(torch.cuda.get_device_capability()),
-              "reload_max_abs_diff": diff, "checkpoint": checkpoint.name, "signature": signature,
+              "adapter_roundtrip_exact": True, "reload_max_abs_diff": diff, "checkpoint": checkpoint.name, "signature": signature,
               "timing": timing_summary(durations), "reason": "completed"}
     (args.output / "report.json").write_text(json.dumps(report, indent=2) + "\n")
     validate(args.output)

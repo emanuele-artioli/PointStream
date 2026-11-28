@@ -143,7 +143,9 @@ Use the same source masks, scores and denominators as the Track B receipt.
 | Campaign | Job ID | Frozen revision | Status | Declared GPU ceiling |
 |---|---|---|---|---:|
 | Ten-step correctness and 32-step timing pilot | `20261128T123159Z-d2ef9d23` | `f2eb088b41d265432bf1baaeb3203b35a4605ab6` | Expired before admission (0 GPU-hours) | 1,420 s |
-| Resumed correctness and timing pilot | `20261128T191038Z-0caa469d` | `f2eb088b41d265432bf1baaeb3203b35a4605ab6` | Pending exclusive Ada admission | 1,420 s |
+| Resumed correctness and timing pilot | `20261128T191038Z-0caa469d` | `f2eb088b41d265432bf1baaeb3203b35a4605ab6` | Expired before admission (0 GPU-hours) | 1,420 s |
+| Correctness and timing pilot after idle GPU observed | `20261128T205008Z-37125918` | `3def90f9b40eefeefd6e398f64678594fdcd5b89` | Failed before optimizer ran | 1,420 s |
+| Pilot with full source snapshot | `20261128T205239Z-9a5e317b` | `3def90f9b40eefeefd6e398f64678594fdcd5b89` | Completed 10 steps, replay gate failed | 1,420 s |
 
 Pilot specification SHA256
 `c434ad0d58453f72ed81acc492643270baa97e98914b5e24a05a9d9035e38ade`,
@@ -167,3 +169,57 @@ the same source archive and deadline `2026-11-28T19:55:25Z`.
 Its receipts will be under `jobs/fleet/inbox/20261128T191038Z-0caa469d/`.
 Inspect this request before any later dispatch. Promote only after the smoke
 passes and the 32-step timing pilot supports 1,000 steps within the training budget.
+
+### 2026-11-29 — GPU allocation
+
+Use a qualified shared GPU for optimization if its full memory reservation
+fits. Shared runs can contribute checkpoints and quality evidence. Treat
+their optimizer step times only as an operational budget check. The first
+GPU-class qualification uses an exclusive claim. Keep the frozen Shanghai
+inference timings on exclusive RTX 6000 Ada and require the fleet timing
+receipt to be uncontaminated for the Moore-AnimateAnyone speed comparison.
+
+The renewed request expired without admission or GPU spend. The next fleet
+probe found an idle RTX 6000 Ada on gpu6, so the next request uses the
+original two-host exclusive Ada pool with the same frozen workload.
+[29 November pilot specification](tomm-mimicmotion-lora-20261128-pilot-nov29-spec.json)
+
+The submitted job is `20261128T205008Z-37125918`, with deadline
+`2026-11-28T21:35:04Z`. Spec SHA256
+`8a95627439b4a28dfe45eb45b36a3ef8073a9293e1f10a8a799fbf47ffe32396`.
+The selected source tree SHA256
+`9da3b1b89fe4e28a122cba1aeec7e0f05a5d91f4724d8da1344d21a6cd0804a1`
+matches the two expired requests. Receipts are under
+`jobs/fleet/inbox/20261128T205008Z-37125918/`.
+
+The first admitted smoke ran on gpu6, RTX 6000 Ada UUID
+`GPU-ef96fc4f-134e-4c01-290e-9a6c8bbef553`. The command exited after
+3.869 s because the restricted source snapshot omitted `tools.datasets`,
+a transitive import. The supervisor held the GPU for 20.31 s (0.00564
+GPU-hours). Use a full tracked checkout snapshot for the repair.
+[Full-source pilot specification](tomm-mimicmotion-lora-20261128-pilot-full-source-spec.json)
+
+The repair request is `20261128T205239Z-9a5e317b`, with deadline
+`2026-11-28T21:37:35Z`. Spec SHA256
+`004bbfa5d338c52001fa4fdfb3e2d92c59a613a78b46bb047e8652547e7df65b`.
+The full source archive SHA256 is
+`5ac85c8d3f47011b119f8e1336f6217fe6d1ca838318bfcdea025a47dd57e97f`.
+Receipts are under `jobs/fleet/inbox/20261128T205239Z-9a5e317b/`.
+
+The full-source smoke completed ten Ada optimizer steps with finite losses
+and nonzero adapter gradients. Fixed Dubai loss fell from 0.43568 to 0.41127,
+peak reserved GPU memory was 35.10 GiB, and median/p95 step time was
+2.13/2.22 s. The 4-frame pixel replay differed by 78 levels. The smoke did
+not pass and its checkpoint is excluded. The supervisor held the GPU for
+80.77 s. Total GPU allocation through this failure was 101.07 s
+(0.02808 GPU-hours).
+
+The next smoke checks checkpoint tensors bitwise before and after zeroing
+and restoring the adapter in FP32. It then renders twice through a freshly
+loaded production FP16 pipeline with the checkpoint merged into the UNet.
+The previous replay reused frozen weights rounded through BF16, so it
+did not exercise the production inference path. The one-level pixel
+threshold and training configuration stay fixed. The first ten-step
+p95 suggests sufficient training throughput, subject to the repaired
+smoke and the longer 32-step pilot.
+[Replay repair specification](tomm-mimicmotion-lora-20261128-pilot-replay-spec.json)
