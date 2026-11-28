@@ -105,7 +105,7 @@
     "sha256": "bf738ce596552875e81d067de933ba1ae610c970dba915570efdb2784add8a7e"
   },
   "required_commands": [],
-  "deadline": "2026-11-28T13:10:00Z",
+  "deadline": "2026-11-28T13:16:00Z",
   "verify_staged_inputs": true,
   "hosts": [
     "gpu5",
@@ -128,10 +128,10 @@
     "representative_basis": "Two seeded renders of the first 16 match102 near frames per point; 10- and 8-step production Wan-Animate, bf16, Flash SDPA, exclusive Ada."
   },
   "full": {
-    "seconds": 1050
+    "seconds": 1300
   },
   "validator_seconds": 60,
-  "budget_seconds": 1800,
+  "budget_seconds": 2160,
   "stall_seconds": 1200,
   "scale": {
     "frames": {

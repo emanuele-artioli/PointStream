@@ -27,7 +27,7 @@ from experiments.tennis.tomm_v5_pareto_pilot import (
 
 BACKBONE_NAME = "wan_animate_14b"
 STEP_SWEEP = {"wan_s10": 10, "wan_s8": 8}
-SWEEP_RENDER_FORECAST_LIMIT_S = 900
+SWEEP_RENDER_FORECAST_LIMIT_S = 1100
 DDIM30_48F_SECONDS = 674.4665817180066
 WAN_DEFAULT_PROMPT = "视频中的人在做动作"
 WAN_DEFAULT_NEG_PROMPT = (

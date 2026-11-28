@@ -1,4 +1,6 @@
-# Wan2.2-Animate-14B step-count ablation (2026-11-28)
+# Experiments: Wan2.2-Animate-14B step-count ablation
+
+### 2026-11-28
 
 This adds a speed–quality comparison to the TOMM Synthesize multi-backbone
 table and its quality–speed figure. The missing comparison is the same Wan
@@ -67,4 +69,33 @@ No adapter or weight downloads, training, or schedule search.
 
 ## Execution ledger
 
-Generation and scoring receipts pending.
+| Stage | Job ID | State | Deadline (UTC) | Budget |
+|---|---|---|---|---:|
+| Exclusive Ada generation | `20261128T122109Z-a5eca826` | Failed on runtime forecast | 2026-11-28 13:10 | 1,800 s |
+| Paired CPU scoring | Pending | Depends on verified generation | Pending | CPU only |
+
+Generation snapshot commit `b80f1fa89e6ccc013686bd2d9c4691951106aebd`,
+SHA256 `cdeb45699a877d20d6134982bbacd63a82a28c7c09a366f5806eb0eba0a59dc3`,
+with no worktree patch. Fleet spec SHA256
+`4e20f0d33b2afbe790559293ccdae8435c14e6ebb730df4e8d70a7a5de918fa7`.
+Generation artifacts are under
+`/home/itec/emanuele/Datasets/pointstream-data/jobs/fleet/inbox/20261128T122109Z-a5eca826/`.
+
+## Attempt 1 and retry decision
+
+The first attempt passed only the 16-frame quality and hardware checks. Both
+points rendered 16 distinct frames with RGB max difference 0 and Flash SDPA
+active. Peak allocation was 34,901 MiB, with exclusive, uncontaminated GPU
+execution. First-pass times of 63.18 s and 54.76 s produced a 955.4 s
+extrapolation, above the original 900 s cutoff. The fleet stopped before
+the full run; this is no evidence of full-clip speed or quality.
+
+Preserve the conservative extrapolation formula and the full score and
+qualification rules. Retry once with a cutoff of 1,100 s and a full-stage
+timeout of 1,300 s to accommodate the bounded forecast plus setup and
+publication. Recheck the 16-frame gate on the retry. The first attempt
+held the supervisor for 342.7 s (reserve 360 s). The retry is capped at
+2,160 s total, including a 600 s smoke and 60 s validator. Combined
+reserved GPU time is at most 2,520 s (0.70 GPU-hours), within the
+original 1.0 GPU-hour ceiling. Both attempts use the same frozen inputs,
+workload and candidate operating points.
