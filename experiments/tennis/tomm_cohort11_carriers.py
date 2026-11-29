@@ -27,11 +27,13 @@ from experiments.tennis import common_receiver_manifest as manifest  # noqa: E40
 from experiments.tennis import k6b, k6b_rate_streams as rates, tomm_mls_appearance as appearance, w2_pose_rate  # noqa: E402
 from experiments.tennis.k4b_pose import player_masks  # noqa: E402
 from experiments.tennis.tomm_realtime_warp_native240 import (  # noqa: E402
-    _paste_soft_alpha,
     compute_mls_similarity_maps_step,
-    decode_base_frames,
+    decode_ivf_to_canvas,
+)
+from experiments.tennis.tomm_v5_pareto_pilot import smooth_keypoints  # noqa: E402
+from experiments.tennis.tomm_warp_v2_pilot import (  # noqa: E402
+    _paste_soft_alpha,
     extract_ref_alpha_from_base,
-    smooth_pose_sequence,
 )
 from price_tracks import portable  # noqa: E402
 from src.codecs import svtav1  # noqa: E402
@@ -346,46 +348,42 @@ def run_mls_k3_and_export_masks(
     eval_ticks: list[int],
 ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
     """Run 1-CPU MLS K=3 (zero GPU, zero SAM) and export extra views + 48-tick warped alpha masks."""
-    unpacked = packet.unpack(carrier_bytes)
+    sections, _, decoded = packet.unpack(carrier_bytes)
     profile = packet._embedded_profile(carrier_bytes)
     roles = list(profile["order"])
     assert len(roles) == 2
 
-    t_dec0 = time.perf_counter()
-    base_frames = decode_base_frames(unpacked["base"], n_frames, work_dir)
-    base_decode_s = time.perf_counter() - t_dec0
+    base_frames, base_decode_s = decode_ivf_to_canvas(
+        sections["base"], 160, 96, 1920, 1080, n_frames, work_dir
+    )
 
     unit_inputs: dict[str, dict[str, Any]] = {}
     for role in roles:
-        run_data = next(r for r in unpacked["runs"] if r["unit"] == role)
+        run_data = decoded[role][0]
         kp = np.asarray(run_data["kp"][:n_frames], dtype=np.float32)
-        smooth_kp = smooth_pose_sequence(kp, window=5)
+        smooth_kp = smooth_keypoints(kp)
         boxes = k6b.run_boxes(list(smooth_kp))
         unit_inputs[role] = {
             "kp": kp,
             "smooth_kp": smooth_kp,
             "selection_kp": kp,
             "boxes": boxes,
-            "ref_crop": run_data["reference"],
+            "ref_crop": np.asarray(run_data["reference"], dtype=np.uint8),
             "reference_box": np.asarray(run_data["reference_box"], dtype=np.float64),
         }
 
     # Extract K-1=2 extra orientation-diverse AVIF q90 cold views from source
     source_frames = read_source_frames(source_path, n_frames)
-    extra_views: dict[str, list[tuple[int, np.ndarray]]] = {}
+    carrier_sha = sha256_bytes(carrier_bytes)
+    encoded_views = appearance.encode_views(source_frames, unit_inputs, views=3)
+    cache_blob = appearance.pack_cache(encoded_views, carrier_sha, views=3)
+    extra_views, _ = appearance.unpack_cache(cache_blob, carrier_sha, views=3, roles=tuple(roles), track_frames=n_frames)
+    extra_cold_bytes = len(cache_blob)
     extra_views_payload: dict[str, Any] = {}
-    extra_cold_bytes = 0
     for role in roles:
-        inp = unit_inputs[role]
-        ticks_sel = appearance.select_view_ticks(inp["selection_kp"], 3)
-        encoded = appearance.encode_views(source_frames, inp["boxes"], ticks_sel)
-        extra_views[role] = [(int(v["tick"]), v["image"]) for v in encoded]
-        extra_cold_bytes += sum(int(v["bytes"]) for v in encoded)
         role_key = "far" if role.endswith("_far") or role == roles[0] else "near"
-        extra_views_payload[f"{role_key}_ticks"] = np.asarray([int(v["tick"]) for v in encoded], dtype=np.int32)
-        extra_views_payload[f"{role_key}_images"] = (
-            np.stack([v["image"] for v in encoded], axis=0) if encoded else np.zeros((0, 784, 512, 3), dtype=np.uint8)
-        )
+        extra_views_payload[f"{role_key}_ticks"] = np.asarray([int(t_v) for t_v, _ in extra_views[role]], dtype=np.int32)
+        extra_views_payload[f"{role_key}_images"] = np.stack([img for _, img in extra_views[role]], axis=0)
 
     del source_frames
 
@@ -543,14 +541,15 @@ def main() -> None:
             c_path = Path(entry["existing_carrier_pscp"])
             carrier_bytes = c_path.read_bytes()
             assert sha256_bytes(carrier_bytes) == entry["existing_carrier_sha256"], f"{m} carrier sha mismatch"
-            unpacked = packet.unpack(carrier_bytes)
+            sections_ex, _, _ = packet.unpack(carrier_bytes)
             fps = Fraction(entry["fps_str"])
             carrier_meta = {
                 "built_new": False,
                 "crf": int(entry["crf"]),
                 "fps": float(fps),
                 "interpolated_ticks": {"far": 0, "near": 0},
-                "base_bytes": len(unpacked["base"]),
+                "base_bytes": len(sections_ex["base"]),
+                "kps2_bytes": len(sections_ex.get("keypoints", b"")),
                 "carrier_bytes": len(carrier_bytes),
                 "carrier_sha256": sha256_bytes(carrier_bytes),
                 "existing_carrier_pscp": str(c_path),
