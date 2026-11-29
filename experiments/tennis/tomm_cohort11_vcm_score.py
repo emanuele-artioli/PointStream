@@ -53,7 +53,7 @@ def compute_dists(dists_metric: Any, pred_rgb: np.ndarray, ref_rgb: np.ndarray, 
         pred_rgb = cv2.resize(pred_rgb, (ref_rgb.shape[1], ref_rgb.shape[0]), interpolation=cv2.INTER_LINEAR)
     with torch.no_grad():
         val = dists_metric(crop_tensor_rgb(pred_rgb).to(device), crop_tensor_rgb(ref_rgb).to(device))
-    return float(val.item())
+    return float(val.mean().item())
 
 
 def compute_lpips(lpips_metric: Any, a_rgb: np.ndarray, b_rgb: np.ndarray, device: torch.device) -> float:
@@ -64,7 +64,7 @@ def compute_lpips(lpips_metric: Any, a_rgb: np.ndarray, b_rgb: np.ndarray, devic
             crop_tensor_rgb(a_rgb).to(device) * 2.0 - 1.0,
             crop_tensor_rgb(b_rgb).to(device) * 2.0 - 1.0,
         )
-    return float(val.item())
+    return float(val.mean().item())
 
 
 def decode_svtav1_matched(
