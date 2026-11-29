@@ -148,7 +148,8 @@ Use the same source masks, scores and denominators as the Track B receipt.
 | Pilot with full source snapshot | `20261128T205239Z-9a5e317b` | `3def90f9b40eefeefd6e398f64678594fdcd5b89` | Completed 10 steps, replay gate failed | 1,420 s |
 | Repaired production replay and pilot, shared Ada | `20261128T205850Z-e4510da6` | `1f427b923fb23c1a64cc46612d84bd0fc6ea448d` | Passed and published step 32 | 1,420 s |
 | Shared training through step 250 | `20261128T225536Z-1590c97a` | `b4da25d24ea295d15e39577bb7cd1b01e73e111f` | Expired before admission (0 GPU-hours) | 2,200 s |
-| Exclusive Ada training through step 500 | `20261129T054615Z-b6bba0d1` | `82acd7f563afd1369a3dec0eb96ce51ac0a2d0fe` | Resume smoke passed, full stage running on gpu6 | 2,350 s |
+| Exclusive Ada training through step 500 | `20261129T054615Z-b6bba0d1` | `82acd7f563afd1369a3dec0eb96ce51ac0a2d0fe` | Completed and published step 500 | 2,350 s |
+| Exclusive Ada training through step 1,000 | `20261129T072313Z-e977d480` | `16a96dd6` | Published, awaiting admission | 2,350 s |
 
 Pilot specification SHA256
 `c434ad0d58453f72ed81acc492643270baa97e98914b5e24a05a9d9035e38ade`,
@@ -301,3 +302,26 @@ The resume smoke passed after ten incremental updates through step 42.
 It reported fixed dev loss 0.40068, 35.10 GiB reserved peak, bitwise-exact
 adapter restoration and zero difference in repeated renders. The fleet
 then started the full stage from the original step-32 resume input.
+
+
+### 2026-11-29 — Step 500 complete
+
+The first exclusive training stage finished all 468 resumed updates.
+Fixed Dubai dev loss was 0.3919155. Checkpoint restoration was bitwise
+exact and production replay pixel difference was 0. Median/p95 optimizer
+step time was 2.267/2.287 s. The allocation lasted 1,219.31 s, giving
+1,723.97 s (0.47888 GPU-hours) total confirmed spend. Step 500 archive
+SHA256 `41efe478194a6c5cd7797823eb8baa174c55c25edfda463d17a02479bda7b56e`.
+Adapter SHA256 `d0a7dd5d038a92f3461a96150e9a3e7618034785dbca7581cc254343bfd80b3f`.
+Both gpu6 Ada devices were idle when checked. Resume to step 1,000 on
+the qualified exclusive Ada pool with the same 1,750 s full-stage cap.
+[Step 1,000 specification](tomm-mimicmotion-lora-20261128-train-1000-spec.json)
+
+The step-1,000 request is `20261129T072313Z-e977d480`. Its deadline is
+`2026-11-29T08:08:08Z` and its saved spec SHA256 is
+`08631f988655b997f4471e863f767138921684e74adc6c36714b777777e7bb26`.
+Inspect this request before any replacement submission. Receipts are under
+`jobs/fleet/inbox/20261129T072313Z-e977d480/`.
+
+Fleet confirmed publication. Source archive SHA256
+`18a266cf243e6c8aace3aa0c8f413c96ef97cf8fd82a1d51fe9b4958270b32d7`.
