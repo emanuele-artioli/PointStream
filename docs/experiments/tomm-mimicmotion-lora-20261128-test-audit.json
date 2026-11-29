@@ -1,0 +1,270 @@
+{
+  "audit_method": "Visual scoreboard and court/venue comparison of 43 official TEST clip frames with historical event frames. Pairing and venue identification; no claim about the unnamed practice players.",
+  "contact_sheet_sha256": "86d328a84e1e7563f446e048de05cc5a40d2e1bcee96b200e4ecff7ba094217f",
+  "detail_sheet_sha256": "44afb7954a6468132ee111cb48a7324e585434cfd5ab617f1f3aa403236a5d79",
+  "event_links": [
+    "https://www.atptour.com/en/scores/stats-centre/live/2025/407/ms002",
+    "https://www.atptour.com/en/news/medvedev-struff-dubai-2025-tuesday"
+  ],
+  "test_clips": [
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Unscored Cincinnati venue practice footage; distinct from Rotterdam and Dubai event courts; contact and detail sheets.",
+      "id": "match1",
+      "source_sha256": "5b0fdaecf21666bbab89f537175a425d38b9bd2d4c970173b624df5b256e2224"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match10",
+      "source_sha256": "d21ee261370878011eb06f5316796ab978598d0bb8e5049483cb566373dbdfc3"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match11",
+      "source_sha256": "1099dfe9667ff2a7995c07f57830d805e01e8275c473a8c2a7c7da04d7ceaf51"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match12",
+      "source_sha256": "1d0f395f924578ec766c313fa8994edd8f500624d1e9343ae552b2e4b1287399"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Unscored Cincinnati venue practice footage; distinct from Rotterdam and Dubai event courts; contact and detail sheets.",
+      "id": "match13",
+      "source_sha256": "18068d43de7166ef2177ae36fbba01e2628fbf98da0a8e37323dec502329653c"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match100",
+      "source_sha256": "cf53915b63d6ec89f04b4f61513a0b07243dfe9e4eff5a0d17236b41218e561c"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match101",
+      "source_sha256": "a22f3c86db8e02b407ef53b7b5f7a37a504099b061dcb25f26aae0bf7a413517"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match102",
+      "source_sha256": "fc5d3ee431f84417d2de3412402f4e8efb0546418ce96f1f0a1e2f1887a88b1a"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match103",
+      "source_sha256": "a702b3add7bfee45ec9803779b637f82e3dc78a1cd7c896cf28144e5f4ce6768"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match104",
+      "source_sha256": "aa0eea258179ed5be7b166dbedb3e8001b823c5caac6630f89f480f6bec30a10"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match105",
+      "source_sha256": "a518fd0850781642b2233cb1a8e0d910f253952f0d9d3d206326ce8d35ad0d0c"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match106",
+      "source_sha256": "c692a4d48ad5a2478ac35fc4983e832e0fb2087bc8e63b9f48bd715c6b0c9b61"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match107",
+      "source_sha256": "9b2197018f90a8e8873595101d4c72651efad33c7e60d506e6718e78d073ba2e"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match108",
+      "source_sha256": "23b6a757e8f01d2366282fb32e2282a76a77f39cfc96c8125069826d7f458fb7"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match109",
+      "source_sha256": "3196a48f63faa3552926aec0f27ebb290b86f26b1fb235f366059855098493f6"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match110",
+      "source_sha256": "803f2474b14b3af7dc3b5206ac330f344a9bf5503cb71006da26550a1cdd7772"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match111",
+      "source_sha256": "53c154dc183f3cc01bcb03801dc9e6110aa7d80bdd10b0790222812e231d6690"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match112",
+      "source_sha256": "2d4f33e4f5139e4269d980dbcaf1113dbefd3d230d84baddbfbbfaa385fac585"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match113",
+      "source_sha256": "034d63f6c33aa959fe68c45533a54929098d00b91a2530890dea2984e7d243ca"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match114",
+      "source_sha256": "d10a6c68f0609997376d652c03536dce28d601c1f7962ecf76597367ba4a0a96"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match115",
+      "source_sha256": "deed657ce9c0746c504fc86d3125bb6477fb3cf7a2f6915c057af955c5bf365f"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match116",
+      "source_sha256": "39e290951809a969aab505fe590443ed193f1ac7edf96b5bcfb7d9de2776d677"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match117",
+      "source_sha256": "0ea1b6513e6fa59237a1f7bddd3b546379ce53a741a6087dd2636bd4705d660d"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Unscored Turin arena practice footage; distinct from Rotterdam and Dubai event courts; contact and detail sheets.",
+      "id": "match118",
+      "source_sha256": "2775c64b2caf3f7bb63147e599426e89a4cb0531478062db855a819f7374bbad"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match119",
+      "source_sha256": "47c34ad732752c6f2bd72cb527095dd845f2ff8c99b45015883be23539850864"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Gaston-Thiem Gstaad 2022; existing independently inspected later source panel in docs/experiments/cohort-expansion-20261122/test-events.md.",
+      "id": "match120",
+      "source_sha256": "7d119f25b1922f0dbd7f5ffb6ea5ac34226a8ea93b41e7a37e401f07ee0e5976"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match121",
+      "source_sha256": "063ee4c4692f351895e0c7136d8c1b9f016411dd00f7ff9b24bbdd66c6dde711"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match122",
+      "source_sha256": "7c17ca268d3056dee5c92baea234c7e74ef9ccdf98983832493adc1a01c17920"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match123",
+      "source_sha256": "39ee39984a9498b9ed1f33e33c8737a0ee6573aab7a89933a53294493a3555b8"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match124",
+      "source_sha256": "e17f33dab5ae30b4d906f65c1a63a0ef630c796d65f02ebfa2d0e620456dc0a3"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match125",
+      "source_sha256": "68f20dff77e942d55bd300508751a8f13525ed8dc3630f2b6ce23ea92a1326e0"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match126",
+      "source_sha256": "29fb4ef71a4d2ef68d79166542c51fda4f48108dfd6647bacc8b9869c018ab93"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match127",
+      "source_sha256": "8ebca8b693202d8bf7afaee515dde4d723a9fb83250115e6eff080038b0bbf50"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match128",
+      "source_sha256": "24cec12f02551d5a77ac376930cbfcd0f5ade3b099a12696050aa3898b711b3f"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Unscored Miami practice footage; distinct from Rotterdam and Dubai event courts; contact and detail sheets.",
+      "id": "match129",
+      "source_sha256": "9d697618acdf4a17b1c832fb5a65e015f379a8b75ca0d50f1bbc09d415e70498"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match130",
+      "source_sha256": "f3702a7e885cb7b6fcad37bafe362391d314d5f08640015a80ab0625c4bbdd16"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match131",
+      "source_sha256": "ac89229d3608e6247b706251d7d0fc6c8f2018229ce302d7491c49f2b56a7207"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match132",
+      "source_sha256": "b3a2797a58e2fce462e263142ef1e5d3a59d3f2881871a9d658038c9fa00c496"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match133",
+      "source_sha256": "db4c7714480437caf407ae23f8b64df20d687c5495c0d527cc597754cd2da73b"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match134",
+      "source_sha256": "cdcfc81a39ff5dbb9da88bbdbd56b72643e611823f0e33d3b51d494273827caf"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match135",
+      "source_sha256": "05115e18c8cd481e0fe6b9066c91f8ea309bf23caeeb10e5b6a5200fbf97bc93"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match136",
+      "source_sha256": "5c5cbb3792393f5a6e514801f7152cf767690399d0cc5a7aa69dba246625b48a"
+    },
+    {
+      "disjoint_from_rotterdam_alcaraz_hurkacz_and_dubai_medvedev_struff": true,
+      "evidence": "Different pairing or doubles shown on broadcast scoreboard in contact sheet; verified against Rotterdam Alcaraz-Hurkacz and Dubai Medvedev-Struff.",
+      "id": "match137",
+      "source_sha256": "218b86dcb0caf29c92c7b43b3da450c5b0229f80b283212f922a17f4ae52d459"
+    }
+  ],
+  "training_source_sheet_sha256": "150fbb8aaf80a7f55489585b7d5671f5e1bf787bcdb0b781a19f2776a1498169"
+}

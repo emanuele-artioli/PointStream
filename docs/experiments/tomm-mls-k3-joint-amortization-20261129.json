@@ -1,0 +1,86 @@
+{
+  "description": "MLS K=3 joint-FG DISTS (Eq. 4) and cold-start amortization T_min (Eq. 3) derived from verified 240f receipts.",
+  "matches": {
+    "match102": {
+      "name": "Shanghai",
+      "source_receipt_sha256": "c2ff946dcb8ef3aba2cee44bb6b80c1a01514f88d96c5a941dee9c864b713048",
+      "warm_full_fg_kbps": 17.78,
+      "body_dists_k3": 0.3414,
+      "ball_dists": 0.2593,
+      "joint_fg_dists_k3": 0.3004,
+      "joint_fg_dists_gpu_aa": 0.2945,
+      "delta_vs_gpu_aa": 0.0059,
+      "b0_k1_bytes": 137808,
+      "b0_k3_bytes": 218908,
+      "b0_extra_k3_bytes": 81100,
+      "t_min": {
+        "ceil_35kbps": {
+          "k1_seconds": 64.01,
+          "k3_seconds": 101.68,
+          "extra_k3_seconds": 37.67
+        },
+        "ceil_50kbps": {
+          "k1_seconds": 34.21,
+          "k3_seconds": 54.35,
+          "extra_k3_seconds": 20.13
+        }
+      },
+      "e2e_fps": 32.26
+    },
+    "match127": {
+      "name": "Sydney",
+      "source_receipt_sha256": "bb27caa953e4843335c82215fbf058dd66e17f0acafd4b131ec20e78be600b40",
+      "warm_full_fg_kbps": 25.78,
+      "body_dists_k3": 0.3202,
+      "ball_dists": 0.2517,
+      "joint_fg_dists_k3": 0.286,
+      "joint_fg_dists_gpu_aa": 0.2769,
+      "delta_vs_gpu_aa": 0.009,
+      "b0_k1_bytes": 149763,
+      "b0_k3_bytes": 231872,
+      "b0_extra_k3_bytes": 82109,
+      "t_min": {
+        "ceil_35kbps": {
+          "k1_seconds": 129.95,
+          "k3_seconds": 201.19,
+          "extra_k3_seconds": 71.24
+        },
+        "ceil_50kbps": {
+          "k1_seconds": 49.47,
+          "k3_seconds": 76.59,
+          "extra_k3_seconds": 27.12
+        }
+      },
+      "e2e_fps": 26.5
+    },
+    "match105": {
+      "name": "Halle",
+      "source_receipt_sha256": "8f0d85813d8d8d865b1cf16ac39aad7497a57bb51aa6bb96ceb1c79e5ebb7a48",
+      "warm_full_fg_kbps": 15.27,
+      "body_dists_k3": 0.3251,
+      "ball_dists": 0.288,
+      "joint_fg_dists_k3": 0.3066,
+      "joint_fg_dists_gpu_aa": 0.3027,
+      "delta_vs_gpu_aa": 0.0039,
+      "b0_k1_bytes": 174698,
+      "b0_k3_bytes": 258700,
+      "b0_extra_k3_bytes": 84002,
+      "t_min": {
+        "ceil_35kbps": {
+          "k1_seconds": 70.82,
+          "k3_seconds": 104.87,
+          "extra_k3_seconds": 34.05
+        },
+        "ceil_50kbps": {
+          "k1_seconds": 40.24,
+          "k3_seconds": 59.58,
+          "extra_k3_seconds": 19.35
+        }
+      },
+      "e2e_fps": 25.95
+    }
+  },
+  "mean_joint_fg_dists_k3": 0.2976,
+  "mean_joint_fg_dists_gpu_aa": 0.2914,
+  "mean_delta_vs_gpu_aa": 0.0062
+}
