@@ -14,5 +14,6 @@
   - `wan_s8` on Sydney (`match127`) & Halle (`match105`): ~0.12 GPU-hr each (~7 min each).
   - CPU scoring (`tomm_multi_backbone_score.py`): 0.00 GPU-hr.
 - **Fleet jobs:**
-  - Sydney (`match127`) MimicMotion LoRA (`mm_lora_s25`, `mm_lora_s15`): `20261129T105321Z-e958e1ee` (submitted 2026-11-29T10:53Z, RTX 6000 Ada exclusive)
-  - Halle (`match105`) MimicMotion LoRA (`mm_lora_s25`, `mm_lora_s15`): `20261129T105701Z-166ff28e` (submitted 2026-11-29T10:57Z, RTX 6000 Ada exclusive)
+  - Sydney (`match127`) MimicMotion LoRA (`mm_lora_s25`, `mm_lora_s15`): **`20261129T111345Z-9744796e`** (commit `f18885b6`, RTX 6000 Ada exclusive, `timing_contaminated: false`, 7.7 min)
+  - Halle (`match105`) MimicMotion LoRA (`mm_lora_s25`, `mm_lora_s15`): **`20261129T111718Z-5a65e52d`** (commit `f18885b6`, RTX 6000 Ada exclusive, `timing_contaminated: false`, 8.4 min)
+- **Outcome (CONFIRMED):** Disjoint-TRAIN tennis LoRA transfers cleanly across both held-out surfaces (Sydney 60 fps hard court: 0.2738 / 0.2859 crop DISTS at 25 / 15 steps, 95.8% / 91.7% pose recall, 160.1 / 103.6 s; Halle 25 fps grass court: 0.2728 / 0.2908 crop DISTS at 25 / 15 steps, 95.8% / 100.0% pose recall, 160.9 / 102.7 s). Receipt: `docs/experiments/tomm-mimicmotion-lora-cross-match-20261129-scores.json`.

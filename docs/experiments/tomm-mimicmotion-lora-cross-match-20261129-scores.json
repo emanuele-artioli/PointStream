@@ -1,0 +1,59 @@
+{
+  "device_scored": "cuda",
+  "matches": {
+    "match127": {
+      "name": "Sydney",
+      "job_id": "20261129T111345Z-9744796e",
+      "published_tar_sha256": "69b4c8c7ed38a29069e7c98426fb4c00e16f5f0d26bd0f26ae0debce6492a38e",
+      "timing_contaminated": false,
+      "device": "NVIDIA RTX 6000 Ada Generation",
+      "backbones": {
+        "mm_lora_s25": {
+          "dists": 0.2738,
+          "lpips": 0.3369,
+          "psnr": 16.63,
+          "tLPIPS": 0.0599,
+          "self_flow": 3.89,
+          "pose_detect_recall": 0.9583,
+          "render_seconds": 160.1
+        },
+        "mm_lora_s15": {
+          "dists": 0.2859,
+          "lpips": 0.328,
+          "psnr": 16.77,
+          "tLPIPS": 0.0568,
+          "self_flow": 3.82,
+          "pose_detect_recall": 0.9167,
+          "render_seconds": 103.6
+        }
+      }
+    },
+    "match105": {
+      "name": "Halle",
+      "job_id": "20261129T111718Z-5a65e52d",
+      "published_tar_sha256": "da6fa2d3ca73f0e029d3c755a7cff931fc15a27c7b6dd6f3744938bcacd636be",
+      "timing_contaminated": false,
+      "device": "NVIDIA RTX 6000 Ada Generation",
+      "backbones": {
+        "mm_lora_s25": {
+          "dists": 0.2728,
+          "lpips": 0.3771,
+          "psnr": 17.63,
+          "tLPIPS": 0.073,
+          "self_flow": 6.06,
+          "pose_detect_recall": 0.9583,
+          "render_seconds": 160.9
+        },
+        "mm_lora_s15": {
+          "dists": 0.2908,
+          "lpips": 0.375,
+          "psnr": 17.88,
+          "tLPIPS": 0.0638,
+          "self_flow": 4.97,
+          "pose_detect_recall": 1.0,
+          "render_seconds": 102.7
+        }
+      }
+    }
+  }
+}
