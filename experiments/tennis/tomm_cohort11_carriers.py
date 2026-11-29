@@ -381,7 +381,36 @@ def run_mls_k3_and_export_masks(
     # Extract K-1=2 extra orientation-diverse AVIF q90 cold views from source
     source_frames = read_source_frames(source_path, n_frames)
     carrier_sha = sha256_bytes(carrier_bytes)
-    encoded_views = appearance.encode_views(source_frames, unit_inputs, views=3)
+    try:
+        encoded_views = appearance.encode_views(source_frames, unit_inputs, views=3)
+    except ValueError:
+        from PIL import Image
+        from experiments.tennis.tomm_warp_v2_pilot import _crop_from_canvas
+
+        encoded_views = {}
+        for role, track in unit_inputs.items():
+            ticks_sel = appearance.select_reference_ticks(track["selection_kp"], 3)
+            if len(ticks_sel) < 3:
+                # Fallback for very small far players: pick top-confidence spaced frames
+                scores = np.asarray(track["selection_kp"][:, :, 2], dtype=np.float32).sum(axis=1)
+                order = np.argsort(-scores)
+                for cand in order:
+                    c_int = int(cand)
+                    if c_int == 0 or c_int in ticks_sel:
+                        continue
+                    if all(abs(c_int - prev) >= 15 for prev in ticks_sel) or len(ticks_sel) < 3:
+                        ticks_sel.append(c_int)
+                    if len(ticks_sel) == 3:
+                        break
+            encoded_views[role] = []
+            for tick in ticks_sel[1:3]:
+                box = np.asarray(k6b.int_box(track["boxes"][tick]), dtype=np.float64)
+                crop = _crop_from_canvas(source_frames[tick], box)
+                with io.BytesIO() as dst:
+                    Image.fromarray(crop).save(
+                        dst, format="AVIF", quality=appearance.QUALITY, subsampling="4:4:4", max_threads=1
+                    )
+                    encoded_views[role].append((tick, dst.getvalue()))
     cache_blob = appearance.pack_cache(encoded_views, carrier_sha, views=3)
     extra_views, _ = appearance.unpack_cache(cache_blob, carrier_sha, views=3, roles=tuple(roles), track_frames=n_frames)
     extra_cold_bytes = len(cache_blob)
