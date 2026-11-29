@@ -290,13 +290,20 @@ def paired_stats(a_vals: list[float], b_vals: list[float], higher_is_better: boo
     }
 
 
-def validate(publish_dir: Path) -> None:
-    p = publish_dir / "cohort11-summary.json"
-    if not p.exists():
-        raise SystemExit(f"Missing {p}")
-    d = json.loads(p.read_text())
-    if not d.get("matches"):
-        raise SystemExit("No matches scored")
+def validate() -> None:
+    stage_dir = Path(os.environ.get("PS_STAGE_DIR", "."))
+    tar_path = stage_dir / "published.tar"
+    if not tar_path.exists():
+        raise SystemExit(f"Missing {tar_path}")
+    with tarfile.open(tar_path) as tf:
+        names = set(tf.getnames())
+        if "publish/cohort11-summary.json" not in names:
+            raise SystemExit("Missing publish/cohort11-summary.json in published.tar")
+        fobj = tf.extractfile("publish/cohort11-summary.json")
+        assert fobj is not None
+        d = json.loads(fobj.read().decode("utf-8"))
+        if not d.get("matches"):
+            raise SystemExit("No matches scored")
     print(f"VALIDATED {len(d['matches'])} matches in cohort11-summary.json.")
 
 
@@ -320,7 +327,7 @@ def main() -> None:
     args = parser.parse_args()
 
     if args.validate:
-        validate(args.publish_dir)
+        validate()
         return
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")

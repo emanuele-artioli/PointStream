@@ -481,23 +481,30 @@ def run_mls_k3_and_export_masks(
     return stats, extra_views_payload, masks_payload
 
 
-def validate(publish_dir: Path) -> None:
-    res_path = publish_dir / "result.json"
-    if not res_path.exists():
-        raise SystemExit(f"Missing {res_path}")
-    res = json.loads(res_path.read_text())
-    matches = res.get("matches", {})
-    if not matches:
-        raise SystemExit("No matches in result.json")
-    for m, info in matches.items():
-        if info["mls_k3"]["fps_e2e"] <= 5.0:
-            raise SystemExit(f"{m}: unexpectedly slow MLS K=3 fps_e2e={info['mls_k3']['fps_e2e']}")
-        if not (publish_dir / f"{m}-mls-views.npz").exists():
-            raise SystemExit(f"Missing {m}-mls-views.npz")
-        if not (publish_dir / f"{m}-mls-masks-u48.npz").exists():
-            raise SystemExit(f"Missing {m}-mls-masks-u48.npz")
-        if info["carrier"]["built_new"] and not (publish_dir / f"{m}-players.pscp").exists():
-            raise SystemExit(f"Missing {m}-players.pscp")
+def validate() -> None:
+    stage_dir = Path(os.environ.get("PS_STAGE_DIR", "."))
+    tar_path = stage_dir / "published.tar"
+    if not tar_path.exists():
+        raise SystemExit(f"Missing {tar_path}")
+    with tarfile.open(tar_path) as tf:
+        names = set(tf.getnames())
+        if "publish/result.json" not in names:
+            raise SystemExit("Missing publish/result.json in published.tar")
+        fobj = tf.extractfile("publish/result.json")
+        assert fobj is not None
+        res = json.loads(fobj.read().decode("utf-8"))
+        matches = res.get("matches", {})
+        if not matches:
+            raise SystemExit("No matches in result.json")
+        for m, info in matches.items():
+            if info["mls_k3"]["fps_e2e"] <= 5.0:
+                raise SystemExit(f"{m}: unexpectedly slow MLS K=3 fps_e2e={info['mls_k3']['fps_e2e']}")
+            if f"publish/{m}-mls-views.npz" not in names:
+                raise SystemExit(f"Missing publish/{m}-mls-views.npz")
+            if f"publish/{m}-mls-masks-u48.npz" not in names:
+                raise SystemExit(f"Missing publish/{m}-mls-masks-u48.npz")
+            if info["carrier"]["built_new"] and f"publish/{m}-players.pscp" not in names:
+                raise SystemExit(f"Missing publish/{m}-players.pscp")
     print(f"VALIDATED {len(matches)} matches cleanly.")
 
 
@@ -514,7 +521,7 @@ def main() -> None:
     args = parser.parse_args()
 
     if args.validate:
-        validate(args.publish_dir)
+        validate()
         return
 
     cv2.setNumThreads(1)

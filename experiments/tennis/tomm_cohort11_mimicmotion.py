@@ -47,20 +47,26 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def validate(publish_dir: Path) -> None:
-    res_path = publish_dir / "result.json"
-    if not res_path.exists():
-        raise SystemExit(f"Missing {res_path}")
-    res = json.loads(res_path.read_text())
-    if res.get("timing_contaminated"):
-        raise SystemExit("Timing contaminated: requires exclusive GPU")
-    runs = res.get("runs", [])
-    if not runs:
-        raise SystemExit("No runs recorded")
-    for r in runs:
-        p = publish_dir / "mm_lora_s15" / f"{r['unit']}.npz"
-        if not p.exists():
-            raise SystemExit(f"Missing {p}")
+def validate() -> None:
+    stage_dir = Path(os.environ.get("PS_STAGE_DIR", "."))
+    tar_path = stage_dir / "published.tar"
+    if not tar_path.exists():
+        raise SystemExit(f"Missing {tar_path}")
+    with tarfile.open(tar_path) as tf:
+        names = set(tf.getnames())
+        if "publish/result.json" not in names:
+            raise SystemExit("Missing publish/result.json in published.tar")
+        fobj = tf.extractfile("publish/result.json")
+        assert fobj is not None
+        res = json.loads(fobj.read().decode("utf-8"))
+        if res.get("timing_contaminated"):
+            raise SystemExit("Timing contaminated: requires exclusive GPU")
+        runs = res.get("runs", [])
+        if not runs:
+            raise SystemExit("No runs recorded")
+        for r in runs:
+            if f"publish/mm_lora_s15/{r['unit']}.npz" not in names:
+                raise SystemExit(f"Missing publish/mm_lora_s15/{r['unit']}.npz")
     print(f"VALIDATED {len(runs)} MimicMotion+LoRA unit renders cleanly.")
 
 
@@ -79,7 +85,7 @@ def main() -> None:
     args = parser.parse_args()
 
     if args.validate:
-        validate(args.publish_dir)
+        validate()
         return
 
     if not torch.cuda.is_available():
