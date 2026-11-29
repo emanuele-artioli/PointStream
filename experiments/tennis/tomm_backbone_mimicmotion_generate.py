@@ -237,7 +237,7 @@ def run_ablation(args: argparse.Namespace) -> None:
     expected = {"smoke": 16, "full": 48}[stage_name]
     if args.frames != expected:
         raise ValueError(f"frames={args.frames} mismatches stage {stage_name} ({expected})")
-    if sha256(args.carrier) != CARRIER_SHA256:
+    if sha256(args.carrier) != args.carrier_sha256:
         raise ValueError("carrier sha256 mismatch")
 
     if not torch.cuda.is_available():
@@ -396,7 +396,7 @@ def run_ablation(args: argparse.Namespace) -> None:
         "determinism_max_abs_diff": determinism,
         "inference_config": inference_config,
         **({"lora_sha256": lora_sha256, "lora_merged": True} if lora_path else {}),
-        "carrier_sha256": CARRIER_SHA256,
+        "carrier_sha256": args.carrier_sha256,
         "mm_tar_sha256": mm_tar_sha256,
         "ddim30_48f_seconds_ref": DDIM30_48F_SECONDS,
         "records": run_records,
@@ -466,7 +466,7 @@ def validate(args: argparse.Namespace) -> None:
     expected_pairs = {(name, unit) for name in configs for unit in units}
     assert len(records) == len(expected_pairs)
     assert {(r["backbone"], r["unit"]) for r in records} == expected_pairs
-    assert data["carrier_sha256"] == CARRIER_SHA256
+    assert data["carrier_sha256"] == args.carrier_sha256
     assert data["timing_contaminated"] is False
     if args.acceleration_sweep or args.lora:
         execution = json.loads((stage / "execution.json").read_text())
@@ -520,6 +520,7 @@ def main() -> None:
     p.add_argument("--mm-tar", type=Path, required=True)
     p.add_argument("--frames", type=int, choices=(16, 48), required=True)
     p.add_argument("--event", default="match102")
+    p.add_argument("--carrier-sha256", default=CARRIER_SHA256)
     p.add_argument("--units", default="match102_near,match102_far")
     p.add_argument("--steps", type=int, default=25)
     p.add_argument("--lora", type=Path, help="selected tennis adapter; render 25- and 15-step points")
