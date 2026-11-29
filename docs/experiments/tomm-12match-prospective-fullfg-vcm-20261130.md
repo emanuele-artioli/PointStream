@@ -35,4 +35,12 @@ Previously, `+Ball` was evaluated across all 12 prospectively selected TEST matc
 
 ## Job Log
 
-- **Stage 1 (11-match carriers + 1-CPU `MLS K=3` + warped alpha masks):** `20261129T214103Z-fa7cdc14` (commit `9d4c723e`, CPU-only, 0 GPU-hr) — running.
+- **Stage 1 (11-match carriers + 1-CPU `MLS K=3` + warped alpha masks):**
+  - `20261129T214103Z-fa7cdc14` (commit `9d4c723e`) — failed in smoke (`sam-masks.rle` is half-HD `540x960`).
+  - `20261129T214540Z-57c4bdaf` (commit `2a750dfa`) — failed in smoke (`svtav1` 16f IVF header rejected by 240f `packet.build`).
+  - `20261129T215029Z-f3c3b0f3` (commit `c55e23c5`) — failed in smoke (missing `work_dir.mkdir` in MLS decode).
+  - `20261129T215606Z-99ded9f7` (commit `cf4f199a`) — smoke passed (`match108` 19.66 fps), failed in validator (checked scratch instead of `published.tar`).
+  - `20261129T220252Z-62766875` (commit `4894b7de`) — smoke passed, validator missing `PS_VALIDATION_PATH` JSON.
+  - `20261129T220801Z-f9ee0872` (commit `2c398ce7`) — 9/11 matches passed (36–41 fps), `match130_far` needed top-confidence view fallback.
+  - **`20261129T221703Z-e1395bcc`** (commit `6258e914`, CPU-only on `gpu5`, 0 GPU-hr, 4.0 min) — **COMPLETE** (`published.tar` sha256 `114932106a3de64e162054c61d5cb180fad4222edb192f2357cbd432eb406ca8`, 11/11 matches, 1-CPU `MLS K=3` 35.8–50.8 fps, mean 40.0 fps).
+- **Stage 2 (8-match 15-step `MimicMotion+LoRA` on exclusive RTX 6000 Ada):** submitting...
