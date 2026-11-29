@@ -149,7 +149,8 @@ Use the same source masks, scores and denominators as the Track B receipt.
 | Repaired production replay and pilot, shared Ada | `20261128T205850Z-e4510da6` | `1f427b923fb23c1a64cc46612d84bd0fc6ea448d` | Passed and published step 32 | 1,420 s |
 | Shared training through step 250 | `20261128T225536Z-1590c97a` | `b4da25d24ea295d15e39577bb7cd1b01e73e111f` | Expired before admission (0 GPU-hours) | 2,200 s |
 | Exclusive Ada training through step 500 | `20261129T054615Z-b6bba0d1` | `82acd7f563afd1369a3dec0eb96ce51ac0a2d0fe` | Completed and published step 500 | 2,350 s |
-| Exclusive Ada training through step 1,000 | `20261129T072313Z-e977d480` | `16a96dd6` | Published, awaiting admission | 2,350 s |
+| Exclusive Ada training through step 1,000 | `20261129T072313Z-e977d480` | `16a96dd6` | Completed and published step 1,000 | 2,350 s |
+| Exclusive frozen Shanghai renders, both step counts | `20261129T075016Z-73b115ec` | `a3ff0037` | Published, awaiting admission | 1,000 s |
 
 Pilot specification SHA256
 `c434ad0d58453f72ed81acc492643270baa97e98914b5e24a05a9d9035e38ade`,
@@ -325,3 +326,30 @@ Inspect this request before any replacement submission. Receipts are under
 
 Fleet confirmed publication. Source archive SHA256
 `18a266cf243e6c8aace3aa0c8f413c96ef97cf8fd82a1d51fe9b4958270b32d7`.
+
+
+### 2026-11-29 — Training complete and adapter selected
+
+At step 1,000 the fixed Dubai loss was 0.38956913,
+versus 0.39191550 at step 500. Both archive digests
+were reverified and the training signatures matched. The step-1,000
+checkpoint passed exact tensor restoration and produced identical repeated
+renders. Its archive SHA256 is
+`9358bd7fce9ee350505d890f870a3d066ed932d400a4ef48deda4d79094a1861`.
+The stage held the GPU for 1280.54 s.
+Total confirmed spend before evaluation is 3,004.51 s (0.83459 GPU-hours).
+
+Published the selected immutable adapter at
+`/home/itec/emanuele/Models/MimicMotion/pointstream-tennis-r16-20261128-step1000-35548c75124f.safetensors`. Its SHA256 is
+`35548c75124f89d2bb2e287760c15df2c396b7453a651640a4460cd5bc51df85`.
+The fleet input is a verified hard link to that same file. Both frozen
+48-frame points are scheduled with the same adapter and on exclusive Ada.
+[Generation specification](tomm-mimicmotion-lora-20261128-gen-spec.json)
+
+Generation job `20261129T075016Z-73b115ec` uses deadline
+`2026-11-29T08:34:53Z` and spec SHA256
+`be9b06e55fb0b3cd835b9ca6182ba5832bca4c77776631fa34232a2cb7e7ef5f`.
+Receipts are under `jobs/fleet/inbox/20261129T075016Z-73b115ec/`.
+
+Generation source archive SHA256
+`5919ce25414d5cbd62769cabda62a24629f8cf1e0fb181e47f70988fb1b46402`.
