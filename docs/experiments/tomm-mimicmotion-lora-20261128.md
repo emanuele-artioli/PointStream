@@ -148,7 +148,7 @@ Use the same source masks, scores and denominators as the Track B receipt.
 | Pilot with full source snapshot | `20261128T205239Z-9a5e317b` | `3def90f9b40eefeefd6e398f64678594fdcd5b89` | Completed 10 steps, replay gate failed | 1,420 s |
 | Repaired production replay and pilot, shared Ada | `20261128T205850Z-e4510da6` | `1f427b923fb23c1a64cc46612d84bd0fc6ea448d` | Passed and published step 32 | 1,420 s |
 | Shared training through step 250 | `20261128T225536Z-1590c97a` | `b4da25d24ea295d15e39577bb7cd1b01e73e111f` | Expired before admission (0 GPU-hours) | 2,200 s |
-| Exclusive Ada training through step 500 | `20261129T054615Z-b6bba0d1` | `82acd7f563afd1369a3dec0eb96ce51ac0a2d0fe` | Admitted on gpu6, smoke running | 2,350 s |
+| Exclusive Ada training through step 500 | `20261129T054615Z-b6bba0d1` | `82acd7f563afd1369a3dec0eb96ce51ac0a2d0fe` | Resume smoke passed, full stage running on gpu6 | 2,350 s |
 
 Pilot specification SHA256
 `c434ad0d58453f72ed81acc492643270baa97e98914b5e24a05a9d9035e38ade`,
@@ -296,3 +296,8 @@ Receipts are under `jobs/fleet/inbox/20261129T054615Z-b6bba0d1/`.
 Fleet confirmed exclusive admission on gpu6 index 1, RTX 6000 Ada UUID
 `GPU-ef96fc4f-134e-4c01-290e-9a6c8bbef553`. The checkpoint-resume
 smoke precedes the full step-500 stage.
+
+The resume smoke passed after ten incremental updates through step 42.
+It reported fixed dev loss 0.40068, 35.10 GiB reserved peak, bitwise-exact
+adapter restoration and zero difference in repeated renders. The fleet
+then started the full stage from the original step-32 resume input.
