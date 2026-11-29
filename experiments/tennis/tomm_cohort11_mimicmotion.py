@@ -67,7 +67,11 @@ def validate() -> None:
         for r in runs:
             if f"publish/mm_lora_s15/{r['unit']}.npz" not in names:
                 raise SystemExit(f"Missing publish/mm_lora_s15/{r['unit']}.npz")
-    print(f"VALIDATED {len(runs)} MimicMotion+LoRA unit renders cleanly.")
+    checks = {"runs": len(runs), "timing_uncontaminated": True, "all_files_present": True}
+    val_path = os.environ.get("PS_VALIDATION_PATH")
+    if val_path:
+        Path(val_path).write_text(json.dumps({"passed": True, "checks": checks}, indent=2) + "\n")
+    print(json.dumps({"passed": True, "checks": checks}))
 
 
 def main() -> None:

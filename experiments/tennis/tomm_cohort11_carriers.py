@@ -505,7 +505,11 @@ def validate() -> None:
                 raise SystemExit(f"Missing publish/{m}-mls-masks-u48.npz")
             if info["carrier"]["built_new"] and f"publish/{m}-players.pscp" not in names:
                 raise SystemExit(f"Missing publish/{m}-players.pscp")
-    print(f"VALIDATED {len(matches)} matches cleanly.")
+    checks = {"matches": len(matches), "all_files_present": True, "fps_ok": True}
+    val_path = os.environ.get("PS_VALIDATION_PATH")
+    if val_path:
+        Path(val_path).write_text(json.dumps({"passed": True, "checks": checks}, indent=2) + "\n")
+    print(json.dumps({"passed": True, "checks": checks}))
 
 
 def main() -> None:

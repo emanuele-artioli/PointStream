@@ -304,7 +304,11 @@ def validate() -> None:
         d = json.loads(fobj.read().decode("utf-8"))
         if not d.get("matches"):
             raise SystemExit("No matches scored")
-    print(f"VALIDATED {len(d['matches'])} matches in cohort11-summary.json.")
+    checks = {"matches": len(d["matches"]), "summary_present": True}
+    val_path = os.environ.get("PS_VALIDATION_PATH")
+    if val_path:
+        Path(val_path).write_text(json.dumps({"passed": True, "checks": checks}, indent=2) + "\n")
+    print(json.dumps({"passed": True, "checks": checks}))
 
 
 def main() -> None:
