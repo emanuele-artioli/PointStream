@@ -28,6 +28,7 @@ from experiments.tennis.tomm_v5_pareto_pilot import (
 
 DDIM30_48F_SECONDS = 674.4665817180066
 BACKBONE_NAME = "mimicmotion_svdx"
+LORA_OPERATING_POINTS = {"mm_lora_s25": 25, "mm_lora_s15": 15}
 INFER_W = 512
 INFER_H = 768  # Exact multiple of 64 for 3-level SVD-XT UNet (nearest to 512x784)
 OUT_W = 512
@@ -44,8 +45,10 @@ ACCEL_CONFIGS = {
 def build_mimicmotion_pipeline(
     mm_tar: Path,
     scratch: Path,
+    device: str = "cuda",
     *,
     extract_weights: bool = True,
+    patch_geglu: bool = True,
 ) -> Any:
     import torch
     from diffusers.models import AutoencoderKLTemporalDecoder
@@ -66,7 +69,8 @@ def build_mimicmotion_pipeline(
     from mimicmotion.pipelines.pipeline_mimicmotion import MimicMotionPipeline
     from mimicmotion.utils.geglu_patch import patch_geglu_inplace
 
-    patch_geglu_inplace()
+    if patch_geglu:
+        patch_geglu_inplace()
 
     svd_dir = root / "stable-video-diffusion-img2vid-xt-1-1"
     ckpt_path = root / "MimicMotion_1-1.pth"
@@ -138,7 +142,12 @@ def build_mimicmotion_pipeline(
     return pipe
 
 
-def _prepare_pose_tensor(poses_rgb: np.ndarray, size: tuple[int, int]) -> Any:
+def _prepare_pose_tensor(
+    poses_rgb: np.ndarray,
+    size: tuple[int, int] = DEFAULT_SIZE,
+    *,
+    pose_in_mimicmotion_rgb: bool = False,
+) -> Any:
     """Convert (N, 784, 512, 3) k6b.pose_map RGB frames to MimicMotion (N+1, 3, H, W) fp16 tensor in [-1, 1].
 
     MimicMotion's dwpose/util.py draws openpose colors onto a BGR canvas and converts BGR->RGB,
@@ -151,8 +160,9 @@ def _prepare_pose_tensor(poses_rgb: np.ndarray, size: tuple[int, int]) -> Any:
     n_frames = len(poses_rgb)
     resized = np.empty((n_frames + 1, 3, height, width), dtype=np.float32)
     for idx in range(n_frames):
-        # Convert to MimicMotion's BGR2RGB channel convention and resize to (512, 768)
-        pose_mm = cv2.resize(poses_rgb[idx][:, :, ::-1], size, interpolation=cv2.INTER_LINEAR)
+        # Convert to MimicMotion's BGR2RGB channel convention and resize to size
+        colors = poses_rgb[idx] if pose_in_mimicmotion_rgb else poses_rgb[idx, :, :, ::-1]
+        pose_mm = cv2.resize(colors, size, interpolation=cv2.INTER_LINEAR)
         resized[idx + 1] = pose_mm.transpose(2, 0, 1)
     resized[0] = resized[1]
     return torch.from_numpy(resized / 127.5 - 1.0).to(dtype=torch.float16)
@@ -169,12 +179,14 @@ def render_mimicmotion(
     fps: int = 7,
     decode_chunk_size: int = 8,
     size: tuple[int, int] = DEFAULT_SIZE,
+    *,
+    pose_in_mimicmotion_rgb: bool = False,
 ) -> tuple[np.ndarray, float]:
     import torch
     from PIL import Image
 
     ref_img = Image.fromarray(reference).resize(size, Image.Resampling.BILINEAR)
-    pose_pixels = _prepare_pose_tensor(poses, size)
+    pose_pixels = _prepare_pose_tensor(poses, size, pose_in_mimicmotion_rgb=pose_in_mimicmotion_rgb)
     num_frames = int(pose_pixels.shape[0])  # N + 1 (frame 0 = reference anchor)
     tile_size = min(72, num_frames)
     tile_overlap = min(6, max(1, tile_size - 1))
@@ -238,10 +250,19 @@ def run_ablation(args: argparse.Namespace) -> None:
     if args.acceleration_sweep and mm_tar_sha256 != args.mm_tar_sha256:
         raise ValueError("MimicMotion staged archive SHA-256 mismatch")
 
+    lora_path = args.lora
+    if lora_path is not None:
+        if "RTX 6000 Ada" not in torch.cuda.get_device_name(0):
+            raise RuntimeError("LoRA evaluation requires an RTX 6000 Ada")
+        if args.units != "match102_near,match102_far" or args.guidance_scale != 2.0:
+            raise ValueError("LoRA evaluation requires both frozen roles and guidance scale 2.0")
+
     _, _, decoded = packet.unpack(args.carrier.read_bytes())
     requested_units = [u.strip() for u in args.units.split(",") if u.strip()]
     if args.acceleration_sweep:
-        configs = {args.sweep_point: ACCEL_CONFIGS[args.sweep_point]}
+        configs: dict[str, tuple[int, tuple[int, int]]] = {args.sweep_point: ACCEL_CONFIGS[args.sweep_point]}
+    elif lora_path is not None:
+        configs = {name: (s, DEFAULT_SIZE) for name, s in LORA_OPERATING_POINTS.items()}
     else:
         configs = {BACKBONE_NAME: (args.steps, DEFAULT_SIZE)}
     if args.acceleration_sweep and requested_units != ["match102_near", "match102_far"]:
@@ -276,27 +297,39 @@ def run_ablation(args: argparse.Namespace) -> None:
 
     t0 = time.perf_counter()
     extract_weights = not args.acceleration_sweep or args.sweep_point == next(iter(ACCEL_CONFIGS))
-    mm_pipe = build_mimicmotion_pipeline(args.mm_tar, scratch, extract_weights=extract_weights)
+    mm_pipe = build_mimicmotion_pipeline(args.mm_tar, scratch, "cuda", extract_weights=extract_weights)
+    lora_sha256 = None
+    if lora_path is not None:
+        from experiments.tennis.tomm_mimicmotion_lora_train import load_lora
+
+        lora_sha256 = sha256(lora_path)
+        load_lora(mm_pipe.unet, lora_path, merge=True)
+        mm_pipe.unet.eval()
     load_s = time.perf_counter() - t0
 
     dispatch = json.loads((stage / "dispatch.json").read_text()) if (stage / "dispatch.json").exists() else {}
     sharing = dispatch.get("gpu_sharing", {}).get("mode")
-    if args.acceleration_sweep and sharing != "exclusive":
-        raise ValueError("acceleration timing requires an exclusive GPU claim")
+    if (args.acceleration_sweep or lora_path is not None) and sharing != "exclusive":
+        raise ValueError("acceleration/LoRA timing requires an exclusive GPU claim")
     timing_contaminated = sharing == "shared"
 
     for backbone, (steps, far_size) in configs.items():
+        if stage_name == "smoke" and not args.acceleration_sweep:
+            u0 = unit_inputs[units[0]]
+            short_args = (mm_pipe, u0["ref_crop"], u0["smooth_poses"][:4], u0["seed"])
+            a, _ = render_mimicmotion(*short_args, steps=steps, guidance_scale=args.guidance_scale)
+            b, _ = render_mimicmotion(*short_args, steps=steps, guidance_scale=args.guidance_scale)
+            determinism[backbone] = int(np.max(np.abs(a.astype(np.int16) - b.astype(np.int16))))
+            if determinism[backbone] > 1:
+                raise RuntimeError(f"{backbone} failed seeded generation determinism")
+
+        out_dir = pub / backbone
+        out_dir.mkdir(parents=True, exist_ok=True)
         for unit in units:
             u = unit_inputs[unit]
             size = far_size if unit == "match102_far" else DEFAULT_SIZE
             render_args = (mm_pipe, u["ref_crop"], u["smooth_poses"], u["seed"])
             render_kwargs: dict[str, Any] = {"steps": steps, "guidance_scale": args.guidance_scale, "size": size}
-            if stage_name == "smoke" and not args.acceleration_sweep:
-                short_args = (mm_pipe, u["ref_crop"], u["smooth_poses"][:4], u["seed"])
-                a, _ = render_mimicmotion(*short_args, **render_kwargs)
-                b, _ = render_mimicmotion(*short_args, **render_kwargs)
-                determinism[backbone] = int(np.max(np.abs(a.astype(np.int16) - b.astype(np.int16))))
-
             if args.acceleration_sweep:
                 print(f"{stage_name}: {backbone}/{unit} render", flush=True)
             crops, render_s = render_mimicmotion(*render_args, **render_kwargs)
@@ -310,8 +343,6 @@ def run_ablation(args: argparse.Namespace) -> None:
                 raise ValueError(f"{backbone}/{unit} returned invalid crops")
             distinct = len({hashlib.sha256(c.tobytes()).hexdigest() for c in crops})
             check_render(args.frames, render_s, distinct)
-            out_dir = pub / backbone
-            out_dir.mkdir(parents=True, exist_ok=True)
             npz_path = out_dir / f"{unit}.npz"
             np.savez_compressed(npz_path, t=u["ticks"], box=u["boxes"], crops=crops)
             run_records.append(
@@ -346,7 +377,11 @@ def run_ablation(args: argparse.Namespace) -> None:
         "dtype": "float16",
     }
     if not args.acceleration_sweep:
-        inference_config.update(infer_width=INFER_W, infer_height=INFER_H, steps=args.steps)
+        inference_config.update(
+            infer_width=INFER_W,
+            infer_height=INFER_H,
+            steps=LORA_OPERATING_POINTS if lora_path else args.steps,
+        )
     summary = {
         "event": "match102",
         "stage": stage_name,
@@ -358,6 +393,7 @@ def run_ablation(args: argparse.Namespace) -> None:
         "model_load_seconds": dict.fromkeys(configs, load_s),
         "determinism_max_abs_diff": determinism,
         "inference_config": inference_config,
+        **({"lora_sha256": lora_sha256, "lora_merged": True} if lora_path else {}),
         "carrier_sha256": CARRIER_SHA256,
         "mm_tar_sha256": mm_tar_sha256,
         "ddim30_48f_seconds_ref": DDIM30_48F_SECONDS,
@@ -415,8 +451,13 @@ def validate(args: argparse.Namespace) -> None:
     data = json.loads((stage / "multi_backbone_summary.json").read_text())
     assert data["frames"] == expected
     records = data["records"]
-    backbones = {r["backbone"] for r in records}
-    configs = ACCEL_CONFIGS if args.acceleration_sweep else {BACKBONE_NAME: (args.steps, DEFAULT_SIZE)}
+    if args.acceleration_sweep:
+        configs: dict[str, tuple[int, tuple[int, int]]] = ACCEL_CONFIGS
+    elif args.lora:
+        configs = {name: (s, DEFAULT_SIZE) for name, s in LORA_OPERATING_POINTS.items()}
+    else:
+        configs = {BACKBONE_NAME: (args.steps, DEFAULT_SIZE)}
+    backbones = set(configs)
     units = [u.strip() for u in args.units.split(",") if u.strip()]
     if stage_name == "smoke" and not args.acceleration_sweep:
         units = units[:1]
@@ -425,13 +466,17 @@ def validate(args: argparse.Namespace) -> None:
     assert {(r["backbone"], r["unit"]) for r in records} == expected_pairs
     assert data["carrier_sha256"] == CARRIER_SHA256
     assert data["timing_contaminated"] is False
-    if args.acceleration_sweep:
+    if args.acceleration_sweep or args.lora:
         execution = json.loads((stage / "execution.json").read_text())
         assert execution["gpu_sharing"]["mode"] == "exclusive"
         assert execution["timing_contaminated"] is False
         assert data["device"] == "NVIDIA RTX 6000 Ada Generation"
         assert 0 < data["gpu_peak_mib"] <= 32000
+    if args.acceleration_sweep:
         assert data["mm_tar_sha256"] == args.mm_tar_sha256
+    if args.lora:
+        assert data["lora_sha256"] == sha256(args.lora)
+        assert data["inference_config"]["steps"] == LORA_OPERATING_POINTS
     for r in records:
         steps, far_size = configs[r["backbone"]]
         expected_size = far_size if r["unit"] == "match102_far" else DEFAULT_SIZE
@@ -474,6 +519,7 @@ def main() -> None:
     p.add_argument("--frames", type=int, choices=(16, 48), required=True)
     p.add_argument("--units", default="match102_near,match102_far")
     p.add_argument("--steps", type=int, default=25)
+    p.add_argument("--lora", type=Path, help="selected tennis adapter; render 25- and 15-step points")
     p.add_argument("--guidance-scale", type=float, default=2.0)
     p.add_argument("--acceleration-sweep", action="store_true")
     p.add_argument("--mm-tar-sha256")

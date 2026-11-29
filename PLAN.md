@@ -73,6 +73,7 @@ Draft a caption before launching a paper experiment. Name the missing point, met
 
 | Item | Card | Branch | Owner | Status |
 |---|---|---|---|---|
+| MimicMotion tennis adaptation | [Frozen Shanghai comparison](docs/experiments/tomm-mimicmotion-lora-20261128.md) | `tomm/mimicmotion-lora-20261128` | MimicMotion adaptation | Completed, 25-step adaptation meets the frozen Shanghai decision rule |
 | Starved-rate paper figures | [Second complete rally](docs/experiments/joint-replication-feasibility-20261122/README.md) | `codex/starved-figure-campaign` | Figure campaign | Completed 2026-11-22 |
 | Real-time CPU receiver | [Cold multi-view cache](docs/experiments/tomm-mls-multiview-20261128.md) | `tomm/mls-multiview-20261128` | Receiver experiment | Completed on all three matches |
 | Wan-Animate step-count ablation | [Shanghai quality–speed comparison](docs/experiments/tomm-wan-animate-accel-20261128.md) | `tomm/wan-animate-accel-20261128` | Multi-backbone ablation | Completed. 8 steps qualified at 2.03× speedup |
