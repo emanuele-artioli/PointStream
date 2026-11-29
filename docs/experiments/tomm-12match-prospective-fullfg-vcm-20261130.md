@@ -35,4 +35,4 @@ Previously, `+Ball` was evaluated across all 12 prospectively selected TEST matc
 
 ## Job Log
 
-*(Populated as jobs are submitted and completed.)*
+- **Stage 1 (11-match carriers + 1-CPU `MLS K=3` + warped alpha masks):** `20261129T214103Z-fa7cdc14` (commit `9d4c723e`, CPU-only, 0 GPU-hr) — running.

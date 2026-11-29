@@ -72,8 +72,9 @@ def main() -> None:
     parser.add_argument("--frames", type=int, default=48)
     parser.add_argument("--steps", type=int, default=15)
     parser.add_argument("--guidance-scale", type=float, default=2.0)
-    parser.add_argument("--publish-dir", type=Path, default=Path(os.environ.get("PS_PUBLISH_DIR", "publish")))
-    parser.add_argument("--scratch-dir", type=Path, default=Path(os.environ.get("PS_SCRATCH_DIR", "scratch")))
+    scratch_default = Path(os.environ.get("PS_SCRATCH_DIR", "scratch"))
+    parser.add_argument("--publish-dir", type=Path, default=scratch_default / "publish")
+    parser.add_argument("--scratch-dir", type=Path, default=scratch_default)
     parser.add_argument("--validate", action="store_true")
     args = parser.parse_args()
 

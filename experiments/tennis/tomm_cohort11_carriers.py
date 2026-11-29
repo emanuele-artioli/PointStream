@@ -205,12 +205,14 @@ def build_carrier_for_match(
     kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
     for t in range(n_frames):
         people = player_masks(clip.frames[t], root_feat["aliases"], tracks)
-        m_bin = np.zeros((1080, 1920), dtype=bool)
+        m_bin: np.ndarray | None = None
         for tr in tracks:
             if tr in people:
-                m_bin |= people[tr]
-        m = m_bin.astype(np.uint8) * 255
-        m = cv2.resize(m, (960, 544), interpolation=cv2.INTER_NEAREST)
+                m_bin = people[tr].copy() if m_bin is None else (m_bin | people[tr])
+        if m_bin is None:
+            m = np.zeros((544, 960), dtype=np.uint8)
+        else:
+            m = cv2.resize(m_bin.astype(np.uint8) * 255, (960, 544), interpolation=cv2.INTER_NEAREST)
         masks[t] = cv2.dilate(m, kernel)
 
     # Clean-court donor background via ORB+homography median plate
@@ -504,8 +506,9 @@ def main() -> None:
     parser.add_argument("--staged-dir", type=Path)
     parser.add_argument("--frames", type=int, default=240)
     parser.add_argument("--matches", type=str, default="all")
-    parser.add_argument("--publish-dir", type=Path, default=Path(os.environ.get("PS_PUBLISH_DIR", "publish")))
-    parser.add_argument("--scratch-dir", type=Path, default=Path(os.environ.get("PS_SCRATCH_DIR", "scratch")))
+    scratch_default = Path(os.environ.get("PS_SCRATCH_DIR", "scratch"))
+    parser.add_argument("--publish-dir", type=Path, default=scratch_default / "publish")
+    parser.add_argument("--scratch-dir", type=Path, default=scratch_default)
     parser.add_argument("--validate", action="store_true")
     args = parser.parse_args()
 

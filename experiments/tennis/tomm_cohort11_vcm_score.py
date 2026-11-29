@@ -312,8 +312,9 @@ def main() -> None:
     parser.add_argument("--yolo-pose", type=Path)
     parser.add_argument("--yolo-seg", type=Path)
     parser.add_argument("--frames", type=int, default=48)
-    parser.add_argument("--publish-dir", type=Path, default=Path(os.environ.get("PS_PUBLISH_DIR", "publish")))
-    parser.add_argument("--scratch-dir", type=Path, default=Path(os.environ.get("PS_SCRATCH_DIR", "scratch")))
+    scratch_default = Path(os.environ.get("PS_SCRATCH_DIR", "scratch"))
+    parser.add_argument("--publish-dir", type=Path, default=scratch_default / "publish")
+    parser.add_argument("--scratch-dir", type=Path, default=scratch_default)
     parser.add_argument("--validate", action="store_true")
     args = parser.parse_args()
 
@@ -463,10 +464,20 @@ def main() -> None:
                 pose_oks["pscp_direct"].append(oks)
                 pose_rec["pscp_direct"][rname].append(1 if oks >= 0.5 else 0)
 
-            # Score Mask Segmentation VCM against ground-truth SAM masks
+            # Score Mask Segmentation VCM against ground-truth SAM masks (resized to 1080p if half-HD)
             people = player_masks(clip_masks.frames[t], root_feat["aliases"], [far_tr, near_tr])
-            gt_far_m = people.get(far_tr, np.zeros((1080, 1920), dtype=bool))
-            gt_near_m = people.get(near_tr, np.zeros((1080, 1920), dtype=bool))
+            raw_far = people.get(far_tr, np.zeros((1080, 1920), dtype=bool))
+            raw_near = people.get(near_tr, np.zeros((1080, 1920), dtype=bool))
+            gt_far_m = (
+                raw_far
+                if raw_far.shape == (1080, 1920)
+                else cv2.resize(raw_far.astype(np.uint8), (1920, 1080), interpolation=cv2.INTER_NEAREST) > 0
+            )
+            gt_near_m = (
+                raw_near
+                if raw_near.shape == (1080, 1920)
+                else cv2.resize(raw_near.astype(np.uint8), (1920, 1080), interpolation=cv2.INTER_NEAREST) > 0
+            )
             for arm_name, rgb_frame in (("av1", av1_rgb), ("dcvc", dcvc_rgb), ("mls_k3_vid", mls_rgb)):
                 fi, ni, ex = score_yolo_seg_frame(seg_model, rgb_frame, gt_far_m, gt_near_m, dev_str)
                 seg_iou[arm_name]["far"].append(fi)
