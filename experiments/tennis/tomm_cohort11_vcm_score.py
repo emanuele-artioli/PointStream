@@ -147,6 +147,7 @@ def reconstruct_mls_k3_canvases(
     carrier_bytes: bytes, views_npz: Path, work_dir: Path, needed_ticks: set[int]
 ) -> tuple[dict[int, np.ndarray], dict[str, dict[str, Any]]]:
     """Reconstruct exact MLS K=3 1080p RGB canvases at needed_ticks from carrier + extra views."""
+    work_dir.mkdir(parents=True, exist_ok=True)
     sections, _, decoded = packet.unpack(carrier_bytes)
     profile = packet._embedded_profile(carrier_bytes)
     roles = list(profile["order"])

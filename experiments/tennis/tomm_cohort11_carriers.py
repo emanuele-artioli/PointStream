@@ -353,6 +353,7 @@ def run_mls_k3_and_export_masks(
     eval_ticks: list[int],
 ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
     """Run 1-CPU MLS K=3 (zero GPU, zero SAM) and export extra views + 48-tick warped alpha masks."""
+    work_dir.mkdir(parents=True, exist_ok=True)
     sections, _, decoded = packet.unpack(carrier_bytes)
     profile = packet._embedded_profile(carrier_bytes)
     roles = list(profile["order"])
