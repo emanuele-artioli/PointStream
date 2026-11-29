@@ -165,6 +165,13 @@ command, many edit-and-test rounds), hand it to the cheapest tier that can do
 it. Keep in the main session what needs the conversation's context, takes a
 handful of tool calls, or needs the user.
 
+Before starting a multi-step agentic execution round (writing/debugging scripts,
+submitting and monitoring fleet jobs, running sweeps), first align with the user
+on the concrete execution plan and prompt them to switch to a cheaper/faster
+model if their harness supports interactive model switching (user, 2026-11-30).
+Harnesses without interactive switching may continue normally or delegate to a
+cheaper subagent tier.
+
 Codex's first delegation audit is recorded under
 [Codex validation](docs/sessions.md#codex-validation). Requested overrides were
 accepted, but actual model/effort telemetry was unavailable; do not claim the
