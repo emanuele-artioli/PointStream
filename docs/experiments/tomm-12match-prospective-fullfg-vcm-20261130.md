@@ -44,4 +44,18 @@ Previously, `+Ball` was evaluated across all 12 prospectively selected TEST matc
   - `20261129T220801Z-f9ee0872` (commit `2c398ce7`) — 9/11 matches passed (36–41 fps), `match130_far` needed top-confidence view fallback.
   - **`20261129T221703Z-e1395bcc`** (commit `6258e914`, CPU-only on `gpu5`, 0 GPU-hr, 4.0 min) — **COMPLETE** (`published.tar` sha256 `114932106a3de64e162054c61d5cb180fad4222edb192f2357cbd432eb406ca8`, 11/11 matches, 1-CPU `MLS K=3` 35.8–50.8 fps, mean 40.0 fps).
 - **Stage 2 (8-match 15-step `MimicMotion+LoRA` on exclusive RTX 6000 Ada):** **`20261129T222824Z-e6105412`** (commit `6e71fc6b`, exclusive `gpu5` RTX 6000 Ada, `timing_contaminated: false`, 18.1 min = 0.30 GPU-hr) — **COMPLETE** (`published.tar` sha256 `4f893e7d9a9fd0f77250963a210ba1527dfee4baf1b5168b9836fc280dc9fbb2`).
-- **Stage 3 (Unified 11-match Human DISTS + 3-Task VCM Pose/Mask/Ball + Wilcoxon & Bootstrap CIs):** submitting...
+- **Stage 3 (Unified 11-match Human DISTS + 3-Task VCM Pose/Mask/Ball + Wilcoxon & Bootstrap CIs):**
+  - `20261129T225246Z-2c19c1cb` (commit `087919ba`) — failed in smoke (spatial LPIPS `.mean()`).
+  - **`20261129T225745Z-128b5588`** (commit `21017e19`, `gpu5`, 9.4 min = 0.16 GPU-hr) — **COMPLETE** -> saved [tomm-cohort11-prospective-20261130-scores.json](tomm-cohort11-prospective-20261130-scores.json).
+
+## Outcome & Decision-Rule Verdict
+
+- **Total GPU spent:** **0.46 GPU-hr** (Stage 1: 0 GPU-hr; Stage 2: 0.30 GPU-hr; Stage 3: 0.16 GPU-hr; cumulative main session: 0.80 / 4.00 GPU-hr).
+- **H1 (Human perceptual quality across 11 court-eligible prospective TEST matches) — CONFIRMED:**
+  - 1-CPU live `MLS K=3` (mean 40.05 fps on Xeon, 0 GPU, 0 SAM): Body-crop DISTS (`u48`) **0.2814** vs. SVT-AV1 **0.4693** (−40.0%, 95% CI [−0.2364, −0.1277], 10/11 wins, Wilcoxon $p = 0.0020$) and vs. DCVC-UF **0.4238** (−33.6%, 95% CI [−0.1770, −0.1009], 10/11 wins, $p = 0.0020$); Joint-FG DISTS **0.2636** vs. SVT-AV1 **0.3660** (−28.0%, $p = 0.0020$).
+  - 15-step GPU `MimicMotion+LoRA` (`f48`, disjoint-TRAIN, exclusive RTX 6000 Ada): Body-crop DISTS **0.2878** vs. SVT-AV1 **0.4616** (−37.7%, 11/11 wins, $p = 0.00098$) and vs. DCVC-UF **0.4044** (−28.8%, 11/11 wins, $p = 0.00098$).
+- **H2 (3-Task VCM: Pose OKS + Player Mask IoU + Ball Localization) — CONFIRMED:**
+  - **Pose OKS:** Direct `PSCP` **0.978** vs. SVT-AV1 **0.100** (11/11 wins, $p = 0.00098$) and DCVC-UF **0.588** (11/11 wins, $p = 0.00098$).
+  - **Player Mask IoU:** Direct `MLS K=3` receiver-side warped alpha masks **0.564** overall (**0.552** far-player, **78.3%** recall@0.5, **0** extra false positives) vs. SVT-AV1 **0.096** (11/11 wins, $p = 0.00098$, 686 extra FPs) and DCVC-UF **0.405** (+39.3%, 8/11 wins, $p = 0.0137$; far-player **0.154**, +258%, 10/11 wins, $p = 0.0029$; recall@0.5 **54.3%**, $p = 0.0098$; **1,639** extra FPs).
+  - **Ball Localization:** Direct `PSBL` **348/402 (86.6%)** across all 12 prospective TEST matches.
+- **Zero-gap 7-match subset consistency:** Identical directional wins across all 7 zero-gap matches (`MimicMotion+LoRA` 7/7 wins vs. AV1 and DCVC-UF; Pose OKS 0.982 vs. 0.060/0.593; Far-player Mask IoU 0.524 vs. 0.162).
