@@ -150,7 +150,8 @@ Use the same source masks, scores and denominators as the Track B receipt.
 | Shared training through step 250 | `20261128T225536Z-1590c97a` | `b4da25d24ea295d15e39577bb7cd1b01e73e111f` | Expired before admission (0 GPU-hours) | 2,200 s |
 | Exclusive Ada training through step 500 | `20261129T054615Z-b6bba0d1` | `82acd7f563afd1369a3dec0eb96ce51ac0a2d0fe` | Completed and published step 500 | 2,350 s |
 | Exclusive Ada training through step 1,000 | `20261129T072313Z-e977d480` | `16a96dd6` | Completed and published step 1,000 | 2,350 s |
-| Exclusive frozen Shanghai renders, both step counts | `20261129T075016Z-73b115ec` | `a3ff0037` | Published, awaiting admission | 1,000 s |
+| Exclusive frozen Shanghai renders, both step counts | `20261129T075016Z-73b115ec` | `a3ff0037` | Completed, exclusive and uncontaminated | 1,000 s |
+| CPU scoring of both frozen points | `20261129T080114Z-a3de2242` | `7dd5d01f` | Completed and receipt verified | 0 GPU-s |
 
 Pilot specification SHA256
 `c434ad0d58453f72ed81acc492643270baa97e98914b5e24a05a9d9035e38ade`,
@@ -307,7 +308,8 @@ then started the full stage from the original step-32 resume input.
 
 ### 2026-11-29 — Step 500 complete
 
-The first exclusive training stage finished all 468 resumed updates.
+The first exclusive training stage finished all 468 resumed updates on
+gpu6 RTX 6000 Ada `GPU-ef96fc4f-134e-4c01-290e-9a6c8bbef553`.
 Fixed Dubai dev loss was 0.3919155. Checkpoint restoration was bitwise
 exact and production replay pixel difference was 0. Median/p95 optimizer
 step time was 2.267/2.287 s. The allocation lasted 1,219.31 s, giving
@@ -330,7 +332,8 @@ Fleet confirmed publication. Source archive SHA256
 
 ### 2026-11-29 — Training complete and adapter selected
 
-At step 1,000 the fixed Dubai loss was 0.38956913,
+The step-1,000 run used gpu6 RTX 6000 Ada
+`GPU-dbbb295f-6156-1133-8658-841f3f5b17d0`. Its fixed Dubai loss was 0.38956913,
 versus 0.39191550 at step 500. Both archive digests
 were reverified and the training signatures matched. The step-1,000
 checkpoint passed exact tensor restoration and produced identical repeated
@@ -353,3 +356,69 @@ Receipts are under `jobs/fleet/inbox/20261129T075016Z-73b115ec/`.
 
 Generation source archive SHA256
 `5919ce25414d5cbd62769cabda62a24629f8cf1e0fb181e47f70988fb1b46402`.
+
+
+### 2026-11-29 — Frozen generation complete
+
+Generation verified both 48-frame roles at both operating points and
+the four output file hashes. The four-frame smoke had zero pixel difference
+at either point. Full generation timing was uncontaminated on gpu6,
+RTX 6000 Ada `GPU-dbbb295f-6156-1133-8658-841f3f5b17d0`. Combined near/far render time was
+160.72679 s at 25 steps and 100.98750 s
+at 15 steps. The exclusive allocation lasted 413.38 s, making the
+total confirmed experiment spend 3,417.89 s (0.94941 GPU-hours).
+The archive SHA256 is `b475ae87fb3b584104fe66249157b40cdbff32403e7f39a38fda6f73acc31bf1` and the full execution
+receipt SHA256 is `c88a7cdb6b180d8083354ae64132eb464fbde31ad3ff36b10611f244fd5cd4b4`.
+Use both identities in scoring with the unchanged Track B inputs.
+[Scoring specification](tomm-mimicmotion-lora-20261128-score-spec.json)
+
+CPU scoring job `20261129T080114Z-a3de2242` has deadline `2026-11-29T08:46:09Z`.
+Spec SHA256 `9727e78976079376651048d2dd7b99aa78c3e9c89bbe02ff1d800511fc9a0cac`.
+Source archive SHA256
+`4c86080dca450ab467c5b906b45571d2a315dd73507984b52ec28d6cfe416a53`.
+Receipts are under `jobs/fleet/inbox/20261129T080114Z-a3de2242/`.
+
+
+### 2026-11-29 — Scores and decision
+
+The frozen Shanghai `match102` comparison used the two-player 48-frame
+payload and the original matching source pixels, SAM 3.1 mask support,
+cleaned SVT-AV1 witness, VGG16, AlexNet and YOLO26x-pose. Per operating
+point the scorer checked 96 DISTS observations, 94 flow observations,
+22 tLPIPS observations and 24 OKS observations. The full receipt was
+checked against its published CPU archive, all four render records, and
+the uncontaminated Ada execution receipt.
+
+| Receiver | Masked DISTS ↓ | tLPIPS ↓ | Mean OKS ↑ | Both renders (s) ↓ |
+|---|---:|---:|---:|---:|
+| Zero-shot MimicMotion 1.1, 25 steps | 0.3350 | 0.0442 | 0.8631 | 159.48 |
+| Domain-fitted Moore-AnimateAnyone | 0.3041 | 0.0571 | 0.8153 | 100.11 |
+| `mm_lora_s25` | 0.3157 | 0.0410 | 0.8966 | 160.73 |
+| `mm_lora_s15` | 0.3213 | 0.0400 | 0.8968 | 100.99 |
+
+
+**The prespecified success rule passed at 25 steps.** Masked DISTS fell
+by 0.01924 from zero-shot MimicMotion, tLPIPS fell to 0.04103 and OKS
+rose to 0.89660. At 15 steps the DISTS gain was 0.01364, below the
+required 0.015, and generation took 100.99 s, above the 100 s target.
+Both adapted points improved tLPIPS and OKS versus Moore-AnimateAnyone.
+Moore-AnimateAnyone retained the lower masked DISTS and shorter render
+time. The frozen DDIM-30 generation anchor was 674.47 s. The result
+applies to the Shanghai excerpt after adaptation on one Rotterdam
+broadcast and checkpoint selection on a disjoint Dubai match.
+
+The CPU scorer used gpu5 for 532.16 s total, with 426.39 s in its
+full stage. The recorded source decoder was `/opt/local/bin/ffmpeg`
+version `n7.1.1-56-gc2184b65d2`. The cleaned SVT-AV1 witness was the
+existing SHA256-identified Track B input. Its mode consumed no GPU hours. Final allocation spend across
+all submitted GPU attempts was 3,417.89 s or 0.94941 GPU-hours.
+The score receipt SHA256 is
+`6d91b27dde537ca2ed26fcfc41b049fd37f26a7d336da44bd039e6a9e9ddf35b`.
+The CPU publication archive SHA256 is
+`cc82d6512538fa6a04a2a5bab9a6ea0413213a81cdeaa2bc3285bb9feb3fbcf7`.
+[Verified score receipt](tomm-mimicmotion-lora-20261128-scores.json)
+
+Ruff passed across the configured files and both focused trainer tests
+passed. The repository-wide checks still show 22 mypy errors in nine
+unchanged files and 13 pytest failures in pre-existing tests in this
+checkout/environment (2,736 passed and 42 skipped).
