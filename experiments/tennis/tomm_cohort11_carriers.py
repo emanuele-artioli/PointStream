@@ -121,9 +121,9 @@ def build_carrier_for_match(
     features_tar: Path,
     poses_tar: Path,
     work_dir: Path,
-    n_frames: int,
 ) -> tuple[bytes, dict[str, Any]]:
-    """Build a 240-frame (or smoke) players.pscp carrier using exact PointStream build_joint logic."""
+    """Build a 240-frame players.pscp carrier using exact PointStream build_joint logic."""
+    n_frames = TOTAL
     work_dir.mkdir(parents=True, exist_ok=True)
     fps = Fraction(entry["fps_str"])
     crf = int(entry["crf"])
@@ -524,8 +524,8 @@ def main() -> None:
     else:
         selected = [x.strip() for x in args.matches.split(",") if x.strip()]
     if args.frames < 240:
-        # Smoke mode: test 1 interpolated-gap match + 1 zero-gap match
-        selected = [m for m in ("match108", "match107") if m in man]
+        # Smoke mode: test 1 interpolated-gap match (full 240f carrier build + 16f MLS K=3)
+        selected = ["match108"] if "match108" in man else selected[:1]
 
     args.publish_dir.mkdir(parents=True, exist_ok=True)
     args.scratch_dir.mkdir(parents=True, exist_ok=True)
@@ -562,7 +562,7 @@ def main() -> None:
             }
         else:
             carrier_bytes, carrier_meta = build_carrier_for_match(
-                m, entry, src_path, feat_tar, pose_tar, m_dir / "carrier", args.frames
+                m, entry, src_path, feat_tar, pose_tar, m_dir / "carrier"
             )
             (args.publish_dir / f"{m}-players.pscp").write_bytes(carrier_bytes)
 
