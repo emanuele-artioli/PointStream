@@ -147,7 +147,8 @@ Use the same source masks, scores and denominators as the Track B receipt.
 | Correctness and timing pilot after idle GPU observed | `20261128T205008Z-37125918` | `3def90f9b40eefeefd6e398f64678594fdcd5b89` | Failed before optimizer ran | 1,420 s |
 | Pilot with full source snapshot | `20261128T205239Z-9a5e317b` | `3def90f9b40eefeefd6e398f64678594fdcd5b89` | Completed 10 steps, replay gate failed | 1,420 s |
 | Repaired production replay and pilot, shared Ada | `20261128T205850Z-e4510da6` | `1f427b923fb23c1a64cc46612d84bd0fc6ea448d` | Passed and published step 32 | 1,420 s |
-| Shared training through step 250 | `20261128T225536Z-1590c97a` | `b4da25d24ea295d15e39577bb7cd1b01e73e111f` | Pending memory admission | 2,200 s |
+| Shared training through step 250 | `20261128T225536Z-1590c97a` | `b4da25d24ea295d15e39577bb7cd1b01e73e111f` | Expired before admission (0 GPU-hours) | 2,200 s |
+| Exclusive Ada training through step 500 | `20261129T054615Z-b6bba0d1` | `82acd7f563afd1369a3dec0eb96ce51ac0a2d0fe` | Admitted on gpu6, smoke running | 2,350 s |
 
 Pilot specification SHA256
 `c434ad0d58453f72ed81acc492643270baa97e98914b5e24a05a9d9035e38ade`,
@@ -274,3 +275,24 @@ Source archive SHA256
 `51fa3612e652bfc494dcd1cc7939c226e19ad5c205a58e3f90d49ad0d4bc8e0d`.
 Receipts are under `jobs/fleet/inbox/20261128T225536Z-1590c97a/`.
 Check the saved job before submitting any successor.
+
+### 2026-11-29 — Exclusive Ada available again
+
+The step-250 request expired before admission. The next probe found gpu6
+Ada index 1 idle with 48,645 MiB free. The verified step-32 checkpoint
+is still the resume input. Use exclusive Ada admission and run to the
+preselected step-500 checkpoint. The earlier exclusive smoke measured
+2.22 s p95 per update, so 468 updates project to 1,038 s before
+startup, replay and checkpoint work. The full stage is capped at 1,750 s.
+The dev selection rule, training objective and all data hashes stay fixed.
+[Step 500 training specification](tomm-mimicmotion-lora-20261128-train-500-spec.json)
+
+Step-500 job `20261129T054615Z-b6bba0d1` has deadline `2026-11-29T06:31:11Z`.
+Spec SHA256 `d93ee19024b5b303b47ec6cb524d0f15c7124c1d1d26d1f5765e607fdde499c6`.
+Source archive SHA256
+`bd8126b82c2d7cfa289ddab693beb8cd1431380bc5827ccd3b72a28918ab3db3`.
+Receipts are under `jobs/fleet/inbox/20261129T054615Z-b6bba0d1/`.
+
+Fleet confirmed exclusive admission on gpu6 index 1, RTX 6000 Ada UUID
+`GPU-ef96fc4f-134e-4c01-290e-9a6c8bbef553`. The checkpoint-resume
+smoke precedes the full step-500 stage.
