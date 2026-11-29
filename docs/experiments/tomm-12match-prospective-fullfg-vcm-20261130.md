@@ -43,4 +43,5 @@ Previously, `+Ball` was evaluated across all 12 prospectively selected TEST matc
   - `20261129T220252Z-62766875` (commit `4894b7de`) — smoke passed, validator missing `PS_VALIDATION_PATH` JSON.
   - `20261129T220801Z-f9ee0872` (commit `2c398ce7`) — 9/11 matches passed (36–41 fps), `match130_far` needed top-confidence view fallback.
   - **`20261129T221703Z-e1395bcc`** (commit `6258e914`, CPU-only on `gpu5`, 0 GPU-hr, 4.0 min) — **COMPLETE** (`published.tar` sha256 `114932106a3de64e162054c61d5cb180fad4222edb192f2357cbd432eb406ca8`, 11/11 matches, 1-CPU `MLS K=3` 35.8–50.8 fps, mean 40.0 fps).
-- **Stage 2 (8-match 15-step `MimicMotion+LoRA` on exclusive RTX 6000 Ada):** submitting...
+- **Stage 2 (8-match 15-step `MimicMotion+LoRA` on exclusive RTX 6000 Ada):** **`20261129T222824Z-e6105412`** (commit `6e71fc6b`, exclusive `gpu5` RTX 6000 Ada, `timing_contaminated: false`, 18.1 min = 0.30 GPU-hr) — **COMPLETE** (`published.tar` sha256 `4f893e7d9a9fd0f77250963a210ba1527dfee4baf1b5168b9836fc280dc9fbb2`).
+- **Stage 3 (Unified 11-match Human DISTS + 3-Task VCM Pose/Mask/Ball + Wilcoxon & Bootstrap CIs):** submitting...

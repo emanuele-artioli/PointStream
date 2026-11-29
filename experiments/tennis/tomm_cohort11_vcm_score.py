@@ -26,7 +26,7 @@ from experiments.tennis import common_player_packet as packet  # noqa: E402
 from experiments.tennis import k6b, tomm_mls_appearance as appearance  # noqa: E402
 from experiments.tennis.k4b_pose import player_masks  # noqa: E402
 from experiments.tennis.tomm_cohort11_carriers import read_source_frames, uniform_ticks  # noqa: E402
-from experiments.tennis.tomm_multi_backbone_score import best_yolo_oks, detect_yolo_pose, match_yolo_pose  # noqa: E402
+from experiments.tennis.tomm_multi_backbone_score import coco_oks, detect_yolo_pose, match_yolo_pose  # noqa: E402
 from experiments.tennis.tomm_realtime_warp_native240 import (  # noqa: E402
     compute_mls_similarity_maps_step,
     decode_ivf_to_canvas,
@@ -364,8 +364,8 @@ def main() -> None:
                             (mm_dir / Path(mem.name).name).write_bytes(fobj.read())
 
     # Load DISTS, LPIPS, YOLO26x-pose, YOLO26x-seg
-    dists_metric = quality.load_dists(args.vgg).to(device).eval()
-    lpips_metric = quality.load_lpips(args.alexnet).to(device).eval()
+    dists_metric = quality.load_dists(args.vgg, dev_str)
+    lpips_metric = quality.load_lpips(args.alexnet, dev_str)
     pose_model = YOLO(str(args.yolo_pose))
     seg_model = YOLO(str(args.yolo_seg))
 
@@ -455,24 +455,45 @@ def main() -> None:
 
             # Source YOLO26x-pose targets on uncompressed source
             src_dets = detect_yolo_pose(pose_model, src_rgb, device=dev_str)
-            far_gt_kp = match_yolo_pose(src_dets, unit_inputs[far_role]["kp"][t])
-            near_gt_kp = match_yolo_pose(src_dets, unit_inputs[near_role]["kp"][t])
+
+            def box_xyxy(box_arr: np.ndarray) -> tuple[int, int, int, int]:
+                x0, y0, bw, bh = k6b.int_box(box_arr)
+                return (x0, y0, x0 + max(1, bw), y0 + max(1, bh))
+
+            def pick_src_gt(ref_kp: np.ndarray, bxy: tuple[int, int, int, int]) -> np.ndarray | None:
+                area = float(max(1, (bxy[2] - bxy[0]) * (bxy[3] - bxy[1])))
+                best_k: np.ndarray | None = None
+                best_s = 0.2
+                for det in src_dets:
+                    sc = coco_oks(ref_kp, det, area)
+                    if sc > best_s:
+                        best_s = sc
+                        best_k = det
+                return best_k
+
+            far_bxy = box_xyxy(unit_inputs[far_role]["boxes"][t])
+            near_bxy = box_xyxy(unit_inputs[near_role]["boxes"][t])
+            far_gt_kp = pick_src_gt(unit_inputs[far_role]["kp"][t], far_bxy)
+            near_gt_kp = pick_src_gt(unit_inputs[near_role]["kp"][t], near_bxy)
 
             # Score Pose VCM for AV1, DCVC, MLS video, and Direct PSCP
             for arm_name, rgb_frame in (("av1", av1_rgb), ("dcvc", dcvc_rgb), ("mls_k3_vid", mls_rgb)):
                 dets = detect_yolo_pose(pose_model, rgb_frame, device=dev_str)
-                for rname, gt_kp in (("far", far_gt_kp), ("near", near_gt_kp)):
+                for rname, gt_kp, bxy in (("far", far_gt_kp, far_bxy), ("near", near_gt_kp, near_bxy)):
                     if gt_kp is None:
                         continue
-                    oks = best_yolo_oks(dets, gt_kp)
+                    oks = match_yolo_pose(dets, gt_kp, bxy)
                     pose_oks[arm_name].append(oks)
                     pose_rec[arm_name][rname].append(1 if oks >= 0.5 else 0)
 
-            for rname, role_k, gt_kp in (("far", far_role, far_gt_kp), ("near", near_role, near_gt_kp)):
+            for rname, role_k, gt_kp, bxy in (
+                ("far", far_role, far_gt_kp, far_bxy),
+                ("near", near_role, near_gt_kp, near_bxy),
+            ):
                 if gt_kp is None:
                     continue
                 direct_kp = unit_inputs[role_k]["kp"][t]
-                oks = best_yolo_oks([direct_kp], gt_kp)
+                oks = match_yolo_pose(np.asarray([direct_kp]), gt_kp, bxy)
                 pose_oks["pscp_direct"].append(oks)
                 pose_rec["pscp_direct"][rname].append(1 if oks >= 0.5 else 0)
 
