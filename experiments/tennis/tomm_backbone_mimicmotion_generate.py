@@ -254,10 +254,12 @@ def run_ablation(args: argparse.Namespace) -> None:
     if lora_path is not None:
         if "RTX 6000 Ada" not in torch.cuda.get_device_name(0):
             raise RuntimeError("LoRA evaluation requires an RTX 6000 Ada")
-        if args.units != "match102_near,match102_far" or args.guidance_scale != 2.0:
+        if len([u for u in args.units.split(",") if u.strip()]) != 2 or args.guidance_scale != 2.0:
             raise ValueError("LoRA evaluation requires both frozen roles and guidance scale 2.0")
 
-    _, _, decoded = packet.unpack(args.carrier.read_bytes())
+    carrier_bytes = args.carrier.read_bytes()
+    profile = packet._embedded_profile(carrier_bytes)
+    _, _, decoded = packet.unpack(carrier_bytes, profile)
     requested_units = [u.strip() for u in args.units.split(",") if u.strip()]
     if args.acceleration_sweep:
         configs: dict[str, tuple[int, tuple[int, int]]] = {args.sweep_point: ACCEL_CONFIGS[args.sweep_point]}
@@ -327,7 +329,7 @@ def run_ablation(args: argparse.Namespace) -> None:
         out_dir.mkdir(parents=True, exist_ok=True)
         for unit in units:
             u = unit_inputs[unit]
-            size = far_size if unit == "match102_far" else DEFAULT_SIZE
+            size = far_size if unit.endswith("_far") else DEFAULT_SIZE
             render_args = (mm_pipe, u["ref_crop"], u["smooth_poses"], u["seed"])
             render_kwargs: dict[str, Any] = {"steps": steps, "guidance_scale": args.guidance_scale, "size": size}
             if args.acceleration_sweep:
@@ -383,7 +385,7 @@ def run_ablation(args: argparse.Namespace) -> None:
             steps=LORA_OPERATING_POINTS if lora_path else args.steps,
         )
     summary = {
-        "event": "match102",
+        "event": args.event,
         "stage": stage_name,
         "frames": args.frames,
         "units": units,
@@ -479,7 +481,7 @@ def validate(args: argparse.Namespace) -> None:
         assert data["inference_config"]["steps"] == LORA_OPERATING_POINTS
     for r in records:
         steps, far_size = configs[r["backbone"]]
-        expected_size = far_size if r["unit"] == "match102_far" else DEFAULT_SIZE
+        expected_size = far_size if r["unit"].endswith("_far") else DEFAULT_SIZE
         assert (r["infer_width"], r["infer_height"]) == expected_size
         assert r["steps"] == steps
         assert r["frames"] == expected
@@ -517,6 +519,7 @@ def main() -> None:
     p.add_argument("--carrier", type=Path, required=True)
     p.add_argument("--mm-tar", type=Path, required=True)
     p.add_argument("--frames", type=int, choices=(16, 48), required=True)
+    p.add_argument("--event", default="match102")
     p.add_argument("--units", default="match102_near,match102_far")
     p.add_argument("--steps", type=int, default=25)
     p.add_argument("--lora", type=Path, help="selected tennis adapter; render 25- and 15-step points")
