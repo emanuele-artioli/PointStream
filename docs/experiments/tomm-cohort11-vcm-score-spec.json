@@ -1,0 +1,169 @@
+{
+  "schema": 1,
+  "entrypoint": [
+    "-m",
+    "experiments.tennis.tomm_cohort11_vcm_score"
+  ],
+  "validator": [
+    "{python}",
+    "-m",
+    "experiments.tennis.tomm_cohort11_vcm_score",
+    "--validate"
+  ],
+  "arguments": [
+    "--manifest",
+    "docs/experiments/tomm-cohort11-manifest-20261130.json",
+    "--stage1-tar",
+    "{staged:stage1_tar}",
+    "--stage2-tar",
+    "{staged:stage2_tar}",
+    "--mm-102-tar",
+    "{staged:mm_102_tar}",
+    "--mm-127-tar",
+    "{staged:mm_127_tar}",
+    "--mm-105-tar",
+    "{staged:mm_105_tar}",
+    "--vgg",
+    "{staged:vgg}",
+    "--alexnet",
+    "{staged:alexnet}",
+    "--yolo-pose",
+    "{staged:yolo_pose}",
+    "--yolo-seg",
+    "{staged:yolo_seg}",
+    "--frames",
+    "{frames}"
+  ],
+  "staged_inputs": [
+    {
+      "name": "stage1_tar",
+      "path": "/home/itec/emanuele/Datasets/pointstream-data/jobs/fleet/inbox/20261129T221703Z-e1395bcc/full/published.tar",
+      "sha256": "114932106a3de64e162054c61d5cb180fad4222edb192f2357cbd432eb406ca8",
+      "extract": false
+    },
+    {
+      "name": "stage2_tar",
+      "path": "/home/itec/emanuele/Datasets/pointstream-data/jobs/fleet/inbox/20261129T222824Z-e6105412/full/published.tar",
+      "sha256": "4f893e7d9a9fd0f77250963a210ba1527dfee4baf1b5168b9836fc280dc9fbb2",
+      "extract": false
+    },
+    {
+      "name": "mm_102_tar",
+      "path": "/home/itec/emanuele/Datasets/pointstream-data/jobs/fleet/inbox/20261129T075016Z-73b115ec/full/published.tar",
+      "sha256": "b475ae87fb3b584104fe66249157b40cdbff32403e7f39a38fda6f73acc31bf1",
+      "extract": false
+    },
+    {
+      "name": "mm_127_tar",
+      "path": "/home/itec/emanuele/Datasets/pointstream-data/jobs/fleet/inbox/20261129T111345Z-9744796e/full/published.tar",
+      "sha256": "69b4c8c7ed38a29069e7c98426fb4c00e16f5f0d26bd0f26ae0debce6492a38e",
+      "extract": false
+    },
+    {
+      "name": "mm_105_tar",
+      "path": "/home/itec/emanuele/Datasets/pointstream-data/jobs/fleet/inbox/20261129T111718Z-5a65e52d/full/published.tar",
+      "sha256": "da6fa2d3ca73f0e029d3c755a7cff931fc15a27c7b6dd6f3744938bcacd636be",
+      "extract": false
+    },
+    {
+      "name": "vgg",
+      "path": "/home/itec/emanuele/Datasets/pointstream-data/tennis/k5b1b-2026-10-21/inputs/vgg16-397923af.pth",
+      "sha256": "397923af8e79cdbb6a7127f12361acd7a2f83e06b05044ddf496e83de57a5bf0",
+      "extract": false
+    },
+    {
+      "name": "alexnet",
+      "path": "/home/itec/emanuele/Datasets/pointstream-data/tennis/k5b1b-2026-10-21/inputs/alexnet-owt-7be5be79.pth",
+      "sha256": "7be5be791159472b1fbf3c69796f7cb30dca7ad8466c2df70058c37116cdee02",
+      "extract": false
+    },
+    {
+      "name": "yolo_pose",
+      "path": "/home/itec/emanuele/Datasets/pointstream-data/tennis/tomm-validation-20261124/yolo26x-pose.pt",
+      "sha256": "08ed9e01d22a6f248b04f2f9992016aca9a32250b9ab57057d886a09d026700d",
+      "extract": false
+    },
+    {
+      "name": "yolo_seg",
+      "path": "/home/itec/emanuele/Datasets/pointstream-data/tennis/starved-segmentation-20261122/yolo26x-seg.pt",
+      "sha256": "92b3de0065766a17180d6219858717dc9d03cdce8a3ca9576c97fd75aabb64f3",
+      "extract": false
+    }
+  ],
+  "inputs": [
+    {
+      "path": "/home/itec/emanuele/Datasets/pointstream-data/jobs/fleet/inbox/20261129T221703Z-e1395bcc/full/published.tar",
+      "sha256": "114932106a3de64e162054c61d5cb180fad4222edb192f2357cbd432eb406ca8"
+    },
+    {
+      "path": "/home/itec/emanuele/Datasets/pointstream-data/jobs/fleet/inbox/20261129T222824Z-e6105412/full/published.tar",
+      "sha256": "4f893e7d9a9fd0f77250963a210ba1527dfee4baf1b5168b9836fc280dc9fbb2"
+    },
+    {
+      "path": "/home/itec/emanuele/Datasets/pointstream-data/jobs/fleet/inbox/20261129T075016Z-73b115ec/full/published.tar",
+      "sha256": "b475ae87fb3b584104fe66249157b40cdbff32403e7f39a38fda6f73acc31bf1"
+    },
+    {
+      "path": "/home/itec/emanuele/Datasets/pointstream-data/jobs/fleet/inbox/20261129T111345Z-9744796e/full/published.tar",
+      "sha256": "69b4c8c7ed38a29069e7c98426fb4c00e16f5f0d26bd0f26ae0debce6492a38e"
+    },
+    {
+      "path": "/home/itec/emanuele/Datasets/pointstream-data/jobs/fleet/inbox/20261129T111718Z-5a65e52d/full/published.tar",
+      "sha256": "da6fa2d3ca73f0e029d3c755a7cff931fc15a27c7b6dd6f3744938bcacd636be"
+    },
+    {
+      "path": "/home/itec/emanuele/Datasets/pointstream-data/tennis/k5b1b-2026-10-21/inputs/vgg16-397923af.pth",
+      "sha256": "397923af8e79cdbb6a7127f12361acd7a2f83e06b05044ddf496e83de57a5bf0"
+    },
+    {
+      "path": "/home/itec/emanuele/Datasets/pointstream-data/tennis/k5b1b-2026-10-21/inputs/alexnet-owt-7be5be79.pth",
+      "sha256": "7be5be791159472b1fbf3c69796f7cb30dca7ad8466c2df70058c37116cdee02"
+    },
+    {
+      "path": "/home/itec/emanuele/Datasets/pointstream-data/tennis/tomm-validation-20261124/yolo26x-pose.pt",
+      "sha256": "08ed9e01d22a6f248b04f2f9992016aca9a32250b9ab57057d886a09d026700d"
+    },
+    {
+      "path": "/home/itec/emanuele/Datasets/pointstream-data/tennis/starved-segmentation-20261122/yolo26x-seg.pt",
+      "sha256": "92b3de0065766a17180d6219858717dc9d03cdce8a3ca9576c97fd75aabb64f3"
+    }
+  ],
+  "environment": {
+    "path": "/home/itec/emanuele/Datasets/pointstream-data/environments/pointstream-20261009T214002Z.tar.gz",
+    "sha256": "32e68872700e4c3ffbee38425740f5f57ecf6d827a6a05329942c2ac10534661"
+  },
+  "required_commands": [
+    "ffmpeg"
+  ],
+  "deadline": "2026-11-30T12:00:00Z",
+  "verify_staged_inputs": true,
+  "hosts": [
+    "gpu5",
+    "gpu6",
+    "gpu2",
+    "gpu3"
+  ],
+  "gpu_models": [
+    "RTX 6000 Ada",
+    "RTX A6000"
+  ],
+  "gpu_memory_mib": 12000,
+  "cpu_threads": 4,
+  "local_storage_gib": 36,
+  "smoke": {
+    "seconds": 300,
+    "representative_basis": "Runs 4 frames on match108 and match107 to verify SVT-AV1/DCVC-UF/MLS K=3/MimicMotion+LoRA decoding, DISTS/LPIPS, YOLO26x-pose OKS, YOLO26x-seg vs MLS warped alpha mask IoU, and Wilcoxon/bootstrap aggregation."
+  },
+  "full": {
+    "seconds": 1800
+  },
+  "validator_seconds": 60,
+  "budget_seconds": 2200,
+  "stall_seconds": 600,
+  "scale": {
+    "frames": {
+      "smoke": 4,
+      "full": 48
+    }
+  }
+}

@@ -1,96 +1,113 @@
-# PointStream
+# PointStream: Coding Video with Object Keypoints and Trajectories
 
-PointStream studies when to send object motion as points, when to send appearance, and when to keep conventional video. Its scene-selective architecture routes shots at the server. The receiver displays video and can expose decoded locations to an application. Tennis supplies the principal evaluation. The repository also contains experiments on egocentric hand–object video.
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Dataset: PointStream-Bench](https://img.shields.io/badge/Dataset-PointStream--Bench-teal.svg)](dataset/README.md)
+[![Project Page](https://img.shields.io/badge/Project-Page-indigo.svg)](docs/site/index.html)
 
-Start with the [paper figure plan](PLAN.md) for measured figures, gaps and the next experiments. When resuming on another platform, start with the [submission handoff](docs/submission-handoff.md). The [research brief](RESEARCH.md) summarizes the claims. The [codec endpoints](docs/codec-endpoint.md) describe encoding, decoding and inspection.
+**PointStream** is a shot-adaptive, object-centric semantic video codec that unifies **ultra-low-bitrate perceptual playback for humans** and **zero-decode Video Coding for Machines (VCM)** in a single bitstream.
 
-## Reviewer guide and reproduction
+<p align="center">
+  <img src="docs/site/assets/teaser.png" alt="PointStream broadcast visit timeline: cold court visit, cutaway fallback, warm return reusing cache" width="96%">
+</p>
 
-Redraw the external Shanghai and Sydney rate ladders and regenerate the
-twelve-match ball metric summary from committed numerical receipts:
+- **One bitstream, two consumers:** Transmits 17-joint COCO athlete skeletons, compact projectile trajectories, a donor-cleaned SVT-AV1 court base, and a persistent appearance cache—serving both visual playback and `< 2 ms/frame` CPU analytics without pixel decoding.
+- **Backbone-agnostic client (`Live` 1-CPU vs. `VoD` GPU):** The identical 15.5 kbps wire payload drives either a zero-GPU, single-CPU multi-view Moving Least Squares warper (**25.9–32.3 fps** end-to-end) or interchangeable 3D video diffusion models (**Moore-AnimateAnyone**, **Wan2.2-Animate-14B**, **MimicMotion 1.1 + LoRA**).
+- **Shot-adaptive fallback:** Planar court-homography registration routes ineligible close-ups, crowd shots, and replays cleanly to conventional video (`Baseline`) while retaining the appearance cache across cutaways.
 
-```sh
-python -m pip install -e ".[reproduction]"
-scripts/reproduce-tomm /path/to/new-output-directory
-```
+---
 
-The command writes three ladder PDFs and `joint/results.json`, plus
-`ball-metric-summary.json`. It uses saved measurements and requires no
-source footage, model weights, or GPU. The [replication handoff](docs/submission-handoff.md#redraw-and-prepare-the-replication-release)
-links the underlying receipts and the development foreground figure. Original
-measurements require restricted footage, source labels, models, native streams,
-and the recorded environments; a public replication package is not yet prepared.
-Each receipt identifies the inputs and run. Check rights before distributing media.
+## Architecture & Client Pipeline
 
-| Manuscript figures and tables | Evidence and reproduction inputs |
-|---|---|
-| Figs. 1–2, broadcast visits and system | [Visit timeline](docs/paper/figures/passage-intro-20261122/) and [architecture](docs/paper/figures/system/) |
-| Figs. 3–4, foreground comparisons and rate ladders | [Reviewed foreground](docs/paper/figures/reviewed-foreground/) and [joint ladders](docs/experiments/joint-operating-range-20261123/) |
-| Figs. 5–6 and 8, TEST ball fidelity and machine localization | [Twelve-match receipts](docs/experiments/cohort-expansion-20261122/) and [ball figure assets](docs/paper/figures/ball/) |
-| Fig. 7 and cross-sport table, diffusion pilot and annotation-conditioned coding | [Sampler and multisport receipts](docs/experiments/tomm-validation-20261124/) |
-| Figs. 9–10, rates and pose coverage | [Byte ledger](docs/paper/figures/complete-wire-cost/) and [coverage and routing audit](docs/experiments/tomm-validation-20261124/) |
-| TEST matrix, startup costs and artificial pose gaps | [Match identities](docs/experiments/cohort-expansion-20261122/test-events.md), [Shanghai startup](docs/experiments/test-crop-joint-20261122/match102-reference-cost.json), [Sydney startup](docs/experiments/tomm-reference-price-20261125/), and [Sydney gap diagnostic](docs/experiments/tomm-pose-bridge-20261125/) |
+<p align="center">
+  <img src="docs/site/assets/architecture.png" alt="PointStream Server and Dual Human/Machine Client Architecture" width="92%">
+</p>
 
-## Research priorities
+<p align="center">
+  <img src="docs/site/assets/client-pipeline.png" alt="PointStream Client Pipeline: Direct VCM, Pose Stabilization, Live 1-CPU vs VoD GPU Synthesis, and Depth-Ordered Compositing" width="96%">
+</p>
 
-The [active submission plan](docs/tomm-submission-plan-20261124.md) takes
-precedence over older experiment queues. The finished external replay and short render pilots are recorded in the
-[submission handoff](docs/submission-handoff.md). The following are research
-opportunities beyond the verified submission evidence:
+---
 
-1. **VISOR:** run a dedicated hand-object pilot with the current keypoint and reusable-appearance architecture.
-2. **Subjective assessment:** design a sufficiently powered viewer study using licensed comparison material.
-3. **Distilled receiver:** measure fidelity and complete playback cost of fewer-step or TensorRT rendering.
-4. **Racket and equipment keypoints:** evaluate a small equipment channel against independent racket and grip labels.
+## Headline Results (12 Prospective RacketVision TEST Matches, 15.7–26.2 kbps Warm)
 
-The [archive dependency inventory](docs/submission-archive-inventory.md)
-identifies what must be traced before preparing a smaller public export.
+| Evaluation Axis | PointStream | SVT-AV1 | DCVC-UF | Significance / Notes |
+|---|---:|---:|---:|---|
+| **Body-Crop DISTS ↓** (1-CPU `MLS K=3`, 240 fr) | **0.2814** | 0.4693 | 0.4238 | **−40.0%** vs. AV1, **−33.6%** vs. DCVC-UF ($p = 0.002$) |
+| **Body-Crop DISTS ↓** (GPU `MimicMotion+LoRA`, 48 fr) | **0.2878** | 0.4616 | 0.4044 | **11/11 wins** vs. both ($p = 0.00098$) |
+| **VCM: Player Pose Accuracy (OKS ↑)** | **0.978** | 0.100 | 0.588 | Zero pixel decode, **0.43–1.79 ms/frame** on 1 CPU |
+| **VCM: Player Mask IoU (Overall / Far ↑)** | **0.564 / 0.552** | 0.096 / 0.068 | 0.405 / 0.154 | **0 extra FPs** (vs. 686 AV1 / 1,639 DCVC-UF) |
+| **VCM: Ball Localization (12 matches ↑)** | **86.6%** (348/402) | 0.0%* | — | *0/208 via post-decode WASB on AV1 vs. 182/208 on PS |
+| **Live 1-CPU End-to-End Throughput** | **25.9–32.3 fps** | — | — | Zero GPU, zero client SAM, 0 extra warm bytes |
 
-## Layout
+<p align="center">
+  <img src="docs/site/assets/backbone-frontier.png" alt="Six-backbone quality-throughput and temporal-pose frontier" width="92%">
+</p>
 
-| Path | Contents |
-|---|---|
-| `src/segmentation/` | Foreground/background segmentation: SAM 3.1 and YOLOE backends, lossless masks, evaluation, CLI |
-| `src/codecs/` | Codec workers (DCVC-UF) |
-| `env/`, `environment.yaml` | The environment recipe, patches and locks |
-| `experiments/audit/` | Environment-audit smokes |
-| `tools/` | Dataset acquisition and samples (`datasets/`), weight placement and MANO conversion (`models/`) |
-| `experiments/jobs/` | Fleet dispatcher, workers, resource claims, host-local staging, packed environments |
-| `scripts/ps-fleet` | The fleet's one entry point |
-| `scripts/link-storage` | Creates the `Models` and `Datasets` links |
-| `tests/` | `segmentation/` and `fleet/` |
-| `docs/` | [components](docs/components.md), [resources](docs/resources.md), [experiments](docs/experiments.md), [fleet](docs/fleet.md) |
+---
 
-Rules for working in this repository are in [AGENTS.md](AGENTS.md); the order
-of work is in [PLAN.md](PLAN.md).
+## Quick Start
 
-## Setup
+### 1. Verify Receipts & Reproduce Paper Figures (No GPU or Source Video Needed)
 
 ```bash
-scripts/link-storage
+pip install -e ".[reproduction]"
+
+# Verify all PointStream-Bench SHA-256 receipts
+python3 dataset/reconstruct.py verify
+
+# Redraw external operating-range ladders and 12-match ball summaries
+scripts/reproduce-tomm /tmp/pointstream-repro
+```
+
+### 2. Development Setup & Checks
+
+```bash
+scripts/link-storage        # Links Models/ and Datasets/ on cluster hosts
 pip install -e ".[dev]"
-```
 
-That is enough for the checks. The full environment (SAM 3.1, YOLOE, HaMeR,
-WiLoR, HOT3D tooling, DCVC-UF, SVT-AV1) is one prefix built on host-local disk
-by `env/build.sh` from `environment.yaml`, with locks in `env/locks/`; fleet
-jobs run its packed copy ([resources](docs/resources.md#environments)).
-
-## Checks
-
-```bash
 ruff check
 mypy --config-file pyproject.toml
 python -m pytest
 ```
 
-## Segmentation
+### 3. Codec CLI & Demo Video Builder
 
 ```bash
-python -m src.segmentation run --backend yoloe-26n --domain tennis --source CLIP --out OUT
-python -m src.segmentation --help
+# Inspect PointStream codec endpoints (encode, decode, inspect)
+python -m src.pointstream --help
+
+# Build a 2x2 side-by-side comparison MP4/WebM via FFmpeg
+python3 tools/build_demo_clips.py \
+  --tl source.mp4 --tl-label "Source (1080p)" \
+  --tr av1.mp4 --tr-label "SVT-AV1 (17.7 kbps)" \
+  --bl dcvc.mp4 --bl-label "DCVC-UF (17.4 kbps)" \
+  --br ps.mp4 --br-label "PointStream Full-FG (17.8 kbps warm)" \
+  --out docs/site/assets/shanghai-demo.mp4 --webm
 ```
 
-## Archive
+---
 
-Everything before this layout is at the tag `archive/pre-reset-2026-10-05`.
+## PointStream-Bench Dataset & Project Website
+
+- **Benchmark receipts & manifest:** [`dataset/README.md`](dataset/README.md) · [`dataset/manifest.json`](dataset/manifest.json)
+- **Static GitHub Pages website:** [`docs/site/index.html`](docs/site/index.html)
+
+---
+
+## Repository Layout
+
+| Path | Contents |
+|---|---|
+| `src/pointstream/` | Core semantic codec: bitstream framing, ball/pose payloads, compositing, CLI |
+| `src/segmentation/` | Foreground/background segmentation (`SAM 3.1`, `YOLOE`), mask utilities, evaluation |
+| `src/codecs/` | Neural video codec worker wrappers (`DCVC-UF`) |
+| `dataset/` | `PointStream-Bench` SHA-256 receipt manifest, verifier, and reproduction CLI |
+| `docs/site/` | Static GitHub Pages project website and publication figure assets |
+| `tools/` | Demo-clip builder (`build_demo_clips.py`), dataset/model setup utilities |
+| `experiments/` | Fleet job dispatcher (`experiments/jobs/`), tennis & multi-sport benchmark drivers |
+| `tests/` | Unit and integration tests (`segmentation/`, `fleet/`) |
+
+## Documentation
+
+- Architecture and codec interfaces: [`docs/components.md`](docs/components.md), [`docs/codec-endpoint.md`](docs/codec-endpoint.md), [`docs/vcm.md`](docs/vcm.md)
+- Environments and experimental protocol: [`docs/resources.md`](docs/resources.md), [`docs/experiments.md`](docs/experiments.md)

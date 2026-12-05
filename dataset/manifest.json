@@ -1,0 +1,88 @@
+{
+  "name": "PointStream-Bench",
+  "version": "1.0.0",
+  "license": "MIT (metadata, receipts, and code; no raw broadcast video redistributed)",
+  "selection_seed": "20261122",
+  "receipts": [
+    {
+      "id": "cohort11_prospective_fullfg_vcm",
+      "cohort": "prospective_tennis_12",
+      "path": "docs/experiments/tomm-cohort11-prospective-20261130-scores.json",
+      "description": "Unified 12-match prospective Full-FG (MLS K=3 & MimicMotion+LoRA) and 3-task VCM (Pose OKS, Mask IoU, Ball) scores with Wilcoxon/bootstrap CIs.",
+      "bytes": 36940,
+      "sha256": "58a35721fdf5c3f0cc11414ad81599cb07584bbe3ef5b23903be6690c6426c09"
+    },
+    {
+      "id": "cohort12_ball_curves",
+      "cohort": "prospective_tennis_12",
+      "path": "docs/experiments/cohort-expansion-20261122/curve-summary.json",
+      "description": "12-match prospective +Ball RD curves and BD-rate vs. multi-resolution SVT-AV1 and DCVC-UF.",
+      "bytes": 74995,
+      "sha256": "bcf44d19e7973cf0b45ccb9335fb97f5819c933e63dddc6ebf6ed5a906a5f9e4"
+    },
+    {
+      "id": "multi_backbone_shanghai",
+      "cohort": "six_backbone_swap",
+      "path": "docs/experiments/tomm-multi-backbone-20261128-scores.json",
+      "description": "Controlled 48-frame Shanghai match102 client swap across Moore-AA, ControlNet-SD1.5, and Gaussian warp.",
+      "bytes": 2743,
+      "sha256": "ded98770b0fb82a666e48cee56e284bc90ca69d4b5f2e6891aacf321550423b0"
+    },
+    {
+      "id": "mimicmotion_lora_shanghai",
+      "cohort": "six_backbone_swap",
+      "path": "docs/experiments/tomm-mimicmotion-lora-20261128-scores.json",
+      "description": "Disjoint-training tennis-LoRA MimicMotion 1.1 (25s & 15s) on frozen Shanghai match102 payload.",
+      "bytes": 4581,
+      "sha256": "6d91b27dde537ca2ed26fcfc41b049fd37f26a7d336da44bd039e6a9e9ddf35b"
+    },
+    {
+      "id": "wan_animate_accel_shanghai",
+      "cohort": "six_backbone_swap",
+      "path": "docs/experiments/tomm-wan-animate-accel-20261128-scores.json",
+      "description": "Zero-shot Wan2.2-Animate-14B (20s & 8s Flow-DPM++) on frozen Shanghai match102 payload.",
+      "bytes": 1987,
+      "sha256": "e501e8ea60402f8d862fb6d03b88edc8eae59e2de8026dcf25ece920b91c00d0"
+    },
+    {
+      "id": "mls_multiview_match102",
+      "cohort": "realtime_cpu_mls",
+      "path": "docs/experiments/tomm-mls-multiview-match102-scores.json",
+      "description": "End-to-end 240-frame 1-CPU MLS K=1/K=3 benchmark on Shanghai match102.",
+      "bytes": 10305,
+      "sha256": "c2ff946dcb8ef3aba2cee44bb6b80c1a01514f88d96c5a941dee9c864b713048"
+    },
+    {
+      "id": "mls_multiview_match127",
+      "cohort": "realtime_cpu_mls",
+      "path": "docs/experiments/tomm-mls-multiview-match127-scores.json",
+      "description": "End-to-end 240-frame 1-CPU MLS K=1/K=3 benchmark on Sydney match127.",
+      "bytes": 6541,
+      "sha256": "bb27caa953e4843335c82215fbf058dd66e17f0acafd4b131ec20e78be600b40"
+    },
+    {
+      "id": "mls_multiview_match105",
+      "cohort": "realtime_cpu_mls",
+      "path": "docs/experiments/tomm-mls-multiview-match105-scores.json",
+      "description": "End-to-end 240-frame 1-CPU MLS K=1/K=3 benchmark on Halle match105.",
+      "bytes": 6587,
+      "sha256": "8f0d85813d8d8d865b1cf16ac39aad7497a57bb51aa6bb96ceb1c79e5ebb7a48"
+    },
+    {
+      "id": "multisport_badminton_12",
+      "cohort": "multisport_transfer",
+      "path": "docs/experiments/tomm-validation-20261124/a4-badminton-12.json",
+      "description": "Annotation-conditioned +Ball transfer on 12 prospectively hashed RacketVision badminton TEST clips.",
+      "bytes": 23170,
+      "sha256": "b26981614140f526368152f957f4ba083e2a64308ef6f4a5b3875ebe426d9247"
+    },
+    {
+      "id": "multisport_tabletennis_12",
+      "cohort": "multisport_transfer",
+      "path": "docs/experiments/tomm-validation-20261124/a4-tabletennis-12.json",
+      "description": "Annotation-conditioned +Ball transfer on 12 prospectively hashed RacketVision table-tennis TEST clips.",
+      "bytes": 23219,
+      "sha256": "2d898b852c60c8491c8355706837a3631964a6299c3d8110b271e4ce7feb2d18"
+    }
+  ]
+}

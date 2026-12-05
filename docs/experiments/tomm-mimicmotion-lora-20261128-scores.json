@@ -1,0 +1,122 @@
+{
+  "lora_sha256": "35548c75124f89d2bb2e287760c15df2c396b7453a651640a4460cd5bc51df85",
+  "generation_execution_sha256": "c88a7cdb6b180d8083354ae64132eb464fbde31ad3ff36b10611f244fd5cd4b4",
+  "generation_records": [
+    {
+      "backbone": "mm_lora_s25",
+      "unit": "match102_near",
+      "frames": 48,
+      "seed": 160944524496,
+      "render_seconds": 80.29387509194203,
+      "sec_per_frame": 1.6727890644154588,
+      "distinct_frames": 48,
+      "timing_contaminated": false,
+      "npz_relpath": "mm_lora_s25/match102_near.npz",
+      "npz_sha256": "ea4b6011b6ad5be38b492284c2d164b90a8e823bc92d0a8b4ee996d9c5754f99",
+      "steps": 25
+    },
+    {
+      "backbone": "mm_lora_s25",
+      "unit": "match102_far",
+      "frames": 48,
+      "seed": 253787240761,
+      "render_seconds": 80.43291025597136,
+      "sec_per_frame": 1.6756856303327368,
+      "distinct_frames": 48,
+      "timing_contaminated": false,
+      "npz_relpath": "mm_lora_s25/match102_far.npz",
+      "npz_sha256": "84a19b8aa7e5d47a2d02061a9c17be418c9c713f5d7916a6e62b34d300cf6b5f",
+      "steps": 25
+    },
+    {
+      "backbone": "mm_lora_s15",
+      "unit": "match102_near",
+      "frames": 48,
+      "seed": 160944524496,
+      "render_seconds": 50.4313923829468,
+      "sec_per_frame": 1.0506540079780582,
+      "distinct_frames": 48,
+      "timing_contaminated": false,
+      "npz_relpath": "mm_lora_s15/match102_near.npz",
+      "npz_sha256": "b712388b0fae5f52e84ab5e1d5f00c710d4837584c02d73f16c1f9683fc873e2",
+      "steps": 15
+    },
+    {
+      "backbone": "mm_lora_s15",
+      "unit": "match102_far",
+      "frames": 48,
+      "seed": 253787240761,
+      "render_seconds": 50.55610355490353,
+      "sec_per_frame": 1.0532521573938236,
+      "distinct_frames": 48,
+      "timing_contaminated": false,
+      "npz_relpath": "mm_lora_s15/match102_far.npz",
+      "npz_sha256": "ca2c63e5cd8033e5ed134d8c76a9edcf92a22bf80561162bc92086a9f9b27614",
+      "steps": 15
+    }
+  ],
+  "mm_tar_sha256": "74a9c8b72bee21ec2d355eabbefb64d858e104c213167d241b93188c7adaaba4",
+  "scoring_input_sha256": {
+    "pixels": "2fd7f48841adb6ecc37e31856f2d616f50af79c988a37f63244826e5509d5b8a",
+    "features": "994101c8d3466080777c262d92b9f15953c5636cc4addae06f75ad478d3594ee",
+    "witness": "0c1fc468072ad67f2922e7ea7a81abb4aec1725bb916210c15224c407f0ccbda",
+    "vgg": "397923af8e79cdbb6a7127f12361acd7a2f83e06b05044ddf496e83de57a5bf0",
+    "alexnet": "7be5be791159472b1fbf3c69796f7cb30dca7ad8466c2df70058c37116cdee02",
+    "yolo_pose": "08ed9e01d22a6f248b04f2f9992016aca9a32250b9ab57057d886a09d026700d"
+  },
+  "event": "match102",
+  "stage": "full",
+  "frames": 48,
+  "roles": [
+    "near",
+    "far"
+  ],
+  "gen_tar_sha256": "b475ae87fb3b584104fe66249157b40cdbff32403e7f39a38fda6f73acc31bf1",
+  "carrier_sha256": "3ebc2e455509db026919f17c17d2bfce3eba899fd29a0888c47440b576a219af",
+  "source_mask_rle_sha256": "cfd651ca9db4898a28bed6a450e4774fff2c8acefe034d91a6eda28e46828b7e",
+  "device": "NVIDIA RTX 6000 Ada Generation",
+  "timing_contaminated": false,
+  "ddim30_48f_seconds_ref": 674.4665817180066,
+  "self_dists_check": 1.1920928955078125e-07,
+  "elapsed_s": 409.37412292999215,
+  "backbones": {
+    "mm_lora_s15": {
+      "n_dists": 96,
+      "masked_dists": 0.3213318468381961,
+      "masked_lpips": 0.3352727264476319,
+      "masked_psnr_db": 13.911648728324812,
+      "near_dists": 0.3110777388016383,
+      "far_dists": 0.33158595487475395,
+      "n_flow": 94,
+      "source_flow_error": 21.27723524418283,
+      "self_flow_error": 11.897917894606895,
+      "tlpips_n": 22,
+      "tlpips_mean": 0.04002810743722049,
+      "yolo26x_pose_n": 24,
+      "yolo26x_pose_oks_mean": 0.8968428554685517,
+      "yolo26x_pose_recall_at_050": 0.9166666666666666,
+      "render_s_total": 100.98749593785033,
+      "sec_per_player_frame": 1.051953082685941,
+      "speedup_vs_ddim30": 6.678713789805092
+    },
+    "mm_lora_s25": {
+      "n_dists": 96,
+      "masked_dists": 0.31572675208250683,
+      "masked_lpips": 0.3341888505965471,
+      "masked_psnr_db": 13.782367014407644,
+      "near_dists": 0.30627092346549034,
+      "far_dists": 0.32518258069952327,
+      "n_flow": 94,
+      "source_flow_error": 21.66348716045948,
+      "self_flow_error": 12.405097887871113,
+      "tlpips_n": 22,
+      "tlpips_mean": 0.04102989049120383,
+      "yolo26x_pose_n": 24,
+      "yolo26x_pose_oks_mean": 0.8965972680645509,
+      "yolo26x_pose_recall_at_050": 0.9166666666666666,
+      "render_s_total": 160.7267853479134,
+      "sec_per_player_frame": 1.674237347374098,
+      "speedup_vs_ddim30": 4.196354579344312
+    }
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "event": "match105",
+  "stage": "full",
+  "frames": 240,
+  "fps": "25",
+  "duration_seconds": 9.6,
+  "carrier_sha256": "5661e7d08c90053ad49738ab3e66beee944cb4d7133d549d2af1de6de8d66de8",
+  "source_sha256": "a518fd0850781642b2233cb1a8e0d910f253952f0d9d3d206326ce8d35ad0d0c",
+  "support_sha256": "c70fec97271d14f599490dde0b5e600b372c427ea32de625cd2ac79ab672325f",
+  "warm_bytes": 16055,
+  "cold_bytes": 190753,
+  "warm_kbps": 13.379166666666666,
+  "cold_kbps": 158.96083333333334,
+  "psr_alpha_bytes": 0,
+  "psr_alpha_extra_kbps": 0.0,
+  "wall_seconds": 435.0877649169415,
+  "arms": {
+    "mls_step8_bgsub_alpha_k3": {
+      "n_player_frames": 480,
+      "dists_mean": 0.3251156315207481,
+      "lpips_mean": 0.3719362559728324,
+      "psnr_mean": 14.291596662668411,
+      "near_dists_mean": 0.313936414817969,
+      "far_dists_mean": 0.3362948482235273,
+      "prefix48_dists_mean": 0.3004762592415015,
+      "prefix48_lpips_mean": 0.30663424357771873,
+      "yolo_pose_recall_at_050": 0.5416666666666666,
+      "yolo_pose_mean_oks": 0.48355247686096775,
+      "yolo_pose_n": 48,
+      "extra_wire_bytes": 84002,
+      "warm_kbps_total": 13.379166666666666,
+      "timing": {
+        "matte_init_seconds": 0.41067643999122083,
+        "warp_seconds": 6.091596271377057,
+        "composite_seconds": 0.46446274186018854,
+        "synth_and_composite_seconds": 7.819885691977106,
+        "fps_synth_and_composite": 30.69098570663642,
+        "av1_base_decode_seconds": 1.2031823410652578,
+        "carrier_decode_seconds": 0.16705538402311504,
+        "pose_prepare_seconds": 0.03421338205225766,
+        "cache_decode_seconds": 0.025554863968864083,
+        "end_to_end_receiver_seconds": 9.2498916630866,
+        "fps_end_to_end": 25.94624983098605
+      },
+      "views_per_player": 3,
+      "extra_cold_bytes": 84002,
+      "extra_avif_q90_bytes": 83277,
+      "extra_cold_framing_bytes": 725,
+      "extra_warm_bytes": 0,
+      "cold_bytes_total": 274755,
+      "cache_sha256": "b330a2bf0617d354880754d0f5d7eaaeab7c03b443f4001b2585ad149d85e454",
+      "reference_ticks": {
+        "near": [
+          0,
+          72,
+          68
+        ],
+        "far": [
+          0,
+          28,
+          65
+        ]
+      },
+      "extra_avif_q90_bytes_per_view": {
+        "near": [
+          26662,
+          25074
+        ],
+        "far": [
+          14864,
+          16677
+        ]
+      },
+      "view_frame_counts": {
+        "near": [
+          215,
+          3,
+          22
+        ],
+        "far": [
+          71,
+          6,
+          163
+        ]
+      },
+      "view_switches": {
+        "near": 7,
+        "far": 10
+      }
+    }
+  },
+  "job_id": "20261128T191228Z-f4f55861",
+  "fleet_host": "gpu1",
+  "fleet_gpu_claim": null,
+  "code": {
+    "git_head": "c2f3cef9c006c8f36ea513fd122bf9f8899c6f66",
+    "tracked_worktree_patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tracked_changes_included": [],
+    "tracked_changes_excluded": [],
+    "included_untracked_sha256": {},
+    "untracked_excluded_count": 0,
+    "untracked_excluded_paths_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "untracked_excluded_sample": [],
+    "deleted_paths": [],
+    "snapshot_sha256": "055086a5650c5a29fc439b5b9d753fecca5bb51051d07bd9b87a76ef033d9045",
+    "spec_sha256": "6edd6b3605a87ce5b6f434ac87bf0ddcd8376971af4a51d11697a24d7315ca55",
+    "source_sha256": "2b28d44d885bec3a31cb3a6f0100c48e5c0923f1350106b2bfefa1e9c0af043c",
+    "source_archive": "source.tar",
+    "input_check": {
+      "hashed": [
+        "/home/itec/emanuele/Datasets/pointstream-data/jobs/fleet/inbox/20261123T115652Z-1c5a006d/full/crf50-players.pscp",
+        "/home/itec/emanuele/Datasets/pointstream-data/jobs/fleet/inbox/20261122T113332Z-80cf4344/full/published.tar",
+        "/home/itec/emanuele/Datasets/pointstream-data/tennis/cohort-expansion-20261122/match105-000-a518fd085078.mp4"
+      ],
+      "deferred": [
+        "/home/itec/emanuele/Datasets/pointstream-data/tennis/tomm-validation-20261124/yolo26x-pose.pt",
+        "/home/itec/emanuele/Datasets/pointstream-data/tennis/k5b1b-2026-10-21/inputs/alexnet-owt-7be5be79.pth",
+        "/home/itec/emanuele/Datasets/pointstream-data/tennis/k5b1b-2026-10-21/inputs/vgg16-397923af.pth",
+        "/home/itec/emanuele/Datasets/pointstream-data/environments/pointstream-20261009T214002Z.tar.gz"
+      ],
+      "deferred_bytes": 5860896626,
+      "deferred_to": "campaign"
+    },
+    "published": 1795893202.2391303
+  },
+  "command": [
+    "/local/users/emanuele/pointstream/cache/32e68872700e4c3ffbee38425740f5f57ecf6d827a6a05329942c2ac10534661/tree/bin/python",
+    "-m",
+    "experiments.tennis.tomm_realtime_warp_native240",
+    "--event",
+    "match105",
+    "--carrier",
+    "/local/users/emanuele/pointstream/cache/5661e7d08c90053ad49738ab3e66beee944cb4d7133d549d2af1de6de8d66de8/crf50-players.pscp",
+    "--source",
+    "/local/users/emanuele/pointstream/cache/a518fd0850781642b2233cb1a8e0d910f253952f0d9d3d206326ce8d35ad0d0c/match105-000-a518fd085078.mp4",
+    "--features",
+    "/local/users/emanuele/pointstream/cache/3de9a20e1f2bb2040e738e8c36abd69114ff18b8fb82ce34fd4319d3d05adde2/published.tar",
+    "--vgg",
+    "/local/users/emanuele/pointstream/cache/397923af8e79cdbb6a7127f12361acd7a2f83e06b05044ddf496e83de57a5bf0/vgg16-397923af.pth",
+    "--alexnet",
+    "/local/users/emanuele/pointstream/cache/7be5be791159472b1fbf3c69796f7cb30dca7ad8466c2df70058c37116cdee02/alexnet-owt-7be5be79.pth",
+    "--yolo-pose",
+    "/local/users/emanuele/pointstream/cache/08ed9e01d22a6f248b04f2f9992016aca9a32250b9ab57057d886a09d026700d/yolo26x-pose.pt",
+    "--frames",
+    "240",
+    "--views",
+    "3"
+  ],
+  "determinism_max_abs_diff": {},
+  "determinism_frames": 0,
+  "cpu_threads": 1,
+  "opencv_threads": 1,
+  "cpu_affinity": [
+    0
+  ],
+  "receiver_sam_runtime_calls": 0,
+  "cuda_visible_devices": "",
+  "avif": {
+    "encoder": "Pillow AVIF",
+    "decoder": "Pillow AVIF",
+    "pillow_version": "12.3.0",
+    "quality": 90,
+    "subsampling": "4:4:4"
+  },
+  "native_decoder": {
+    "path": "/local/users/emanuele/pointstream/cache/32e68872700e4c3ffbee38425740f5f57ecf6d827a6a05329942c2ac10534661/tree/bin/ffmpeg",
+    "version": "ffmpeg version 8.1.2 Copyright (c) 2000-2026 the FFmpeg developers"
+  },
+  "judge_sha256": {
+    "dists": "397923af8e79cdbb6a7127f12361acd7a2f83e06b05044ddf496e83de57a5bf0",
+    "lpips": "7be5be791159472b1fbf3c69796f7cb30dca7ad8466c2df70058c37116cdee02",
+    "yolo_pose": "08ed9e01d22a6f248b04f2f9992016aca9a32250b9ab57057d886a09d026700d"
+  }
+}
