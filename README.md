@@ -90,7 +90,6 @@ python3 tools/build_demo_clips.py \
 ## PointStream-Bench Dataset & Project Website
 
 - **Benchmark receipts & manifest:** [`dataset/README.md`](dataset/README.md) · [`dataset/manifest.json`](dataset/manifest.json)
-- **Corollary dataset paper outline (ACM MMSys Dataset Track):** [`docs/dataset-paper-outline.md`](docs/dataset-paper-outline.md)
 - **Static GitHub Pages website:** [`docs/site/index.html`](docs/site/index.html)
 
 ---
@@ -108,10 +107,7 @@ python3 tools/build_demo_clips.py \
 | `experiments/` | Fleet job dispatcher (`experiments/jobs/`), tennis & multi-sport benchmark drivers |
 | `tests/` | Unit and integration tests (`segmentation/`, `fleet/`) |
 
-## Development & Experiment Archive
+## Documentation
 
-- Paper figure plan & dispatch ledger: [`PLAN.md`](PLAN.md)
-- Research brief & claims index: [`RESEARCH.md`](RESEARCH.md)
-- Submission handoff & replication checklist: [`docs/submission-handoff.md`](docs/submission-handoff.md)
-- Architecture, fleet, and protocol docs: [`docs/components.md`](docs/components.md), [`docs/experiments.md`](docs/experiments.md), [`docs/fleet.md`](docs/fleet.md), [`docs/codec-endpoint.md`](docs/codec-endpoint.md)
-- Pre-reset archive tag: `archive/pre-reset-2026-10-05`
+- Architecture and codec interfaces: [`docs/components.md`](docs/components.md), [`docs/codec-endpoint.md`](docs/codec-endpoint.md), [`docs/vcm.md`](docs/vcm.md)
+- Environments and experimental protocol: [`docs/resources.md`](docs/resources.md), [`docs/experiments.md`](docs/experiments.md)

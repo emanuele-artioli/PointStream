@@ -1,6 +1,0 @@
-{
-  "_comment": "Per-project values for the host-wide shell guards in ~/.agent-rules/scripts/. Models and Datasets link to the shared weight and dataset stores.",
-  "protected": ["Models", "Datasets"],
-  "detail": "links to /home/itec/emanuele/Models and /home/itec/emanuele/Datasets",
-  "entry_points": []
-}
