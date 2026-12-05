@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PointStream: Coding Video with Object Keypoints and Trajectories</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <p class="venue-badge">ACM TOMM Preprint · Semantic Video Coding &amp; VCM</p>
+      <h1>PointStream: Coding Video with Object Keypoints and Trajectories</h1>
+      <p class="authors">
+        Emanuele Artioli<sup>1</sup> &nbsp;&middot;&nbsp;
+        Daniele Lorenzi<sup>1</sup> &nbsp;&middot;&nbsp;
+        Farzad Tashtarian<sup>1</sup> &nbsp;&middot;&nbsp;
+        Christian Timmerer<sup>1</sup>
+      </p>
+      <p class="affiliation"><sup>1</sup>Christian Doppler Laboratory ATHENA, Alpen-Adria-Universit&auml;t Klagenfurt, Austria</p>
+      <div class="actions">
+        <a class="btn primary" href="#abstract">Paper</a>
+        <a class="btn" href="https://github.com/emanuele-artioli/PointStream" target="_blank" rel="noopener">Code (GitHub)</a>
+        <a class="btn" href="../../dataset/README.md">PointStream-Bench</a>
+        <a class="btn" href="#bibtex">BibTeX</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="teaser-card">
+      <img src="assets/teaser.png" alt="PointStream broadcast visit timeline">
+      <p class="caption">
+        <strong>Shot-adaptive semantic coding in action.</strong> Cold court visits initialize a persistent appearance cache;
+        ineligible cutaways route cleanly to conventional video while retaining state; warm returns reuse cached appearance
+        at 15.7–26.2 kbps to drive both human playback and zero-decode machine analytics.
+      </p>
+    </section>
+
+    <section class="metrics-strip">
+      <div class="metric">
+        <span class="value">&minus;40.0%</span>
+        <span class="label">Body DISTS vs. SVT-AV1<br>(12 prospective matches)</span>
+      </div>
+      <div class="metric">
+        <span class="value">0.978</span>
+        <span class="label">Direct Pose OKS<br>(&lt; 2 ms/fr, zero GPU)</span>
+      </div>
+      <div class="metric">
+        <span class="value">25.9–32.3 fps</span>
+        <span class="label">Live 1-CPU Playback<br>(MLS K=3, zero SAM)</span>
+      </div>
+      <div class="metric">
+        <span class="value">86.6%</span>
+        <span class="label">Ball Localization<br>(vs. 0% WASB on AV1)</span>
+      </div>
+    </section>
+
+    <section id="abstract" class="section">
+      <h2>Abstract</h2>
+      <p>
+        Delivering intelligible video in ultra-low-bandwidth scenarios remains difficult for both human viewers and downstream
+        analytics. At tens of kilobits per second, conventional and learned pixel-space codecs spend scarce bits on repetitive
+        background texture or uniformly quantize high-frequency motion, blurring salient moving objects and degrading post-decode
+        vision models. We present <strong>PointStream</strong>, a semantic codec that unifies perceptual video streaming and Video
+        Coding for Machines (VCM) in a single bitstream. By transmitting structured object motion and geometry alongside a cleaned
+        background and an appearance cache, PointStream uses the same foreground payload to drive client-side synthesis for human
+        viewers and direct, zero-decode analytics for machines, while routing ineligible shots to conventional video.
+      </p>
+    </section>
+
+    <section id="explorer" class="section">
+      <h2>Architecture &amp; Results Explorer</h2>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="arch" role="tab" aria-selected="true">System Architecture</button>
+        <button class="tab" data-tab="client" role="tab" aria-selected="false">Live 1-CPU vs. VoD GPU Client</button>
+        <button class="tab" data-tab="frontier" role="tab" aria-selected="false">6-Backbone Frontier</button>
+        <button class="tab" data-tab="qual" role="tab" aria-selected="false">Qualitative Comparison</button>
+      </div>
+      <div class="tab-panel active" id="panel-arch">
+        <img src="assets/architecture.png" alt="PointStream Server and Client Architecture">
+        <p class="caption">
+          Server-side shot eligibility, donor background cleaning, and semantic extraction feed a single wire stream consumed by
+          both direct CPU VCM analytics and interchangeable visual playback profiles.
+        </p>
+      </div>
+      <div class="tab-panel" id="panel-client">
+        <img src="assets/client-pipeline.png" alt="Client Pipeline Strip">
+        <p class="caption">
+          The identical bitstream drives either a zero-GPU single-CPU multi-view MLS warper (Live profile) or accelerated 3D video
+          diffusion (VoD profile) on the exact same far-court player, followed by depth-ordered compositing.
+        </p>
+      </div>
+      <div class="tab-panel" id="panel-frontier">
+        <img src="assets/backbone-frontier.png" alt="Quality-throughput frontier">
+        <p class="caption">
+          Swapping six synthesis families on the frozen 15.48 kbps Shanghai payload: every PointStream backbone beats rate-matched
+          SVT-AV1 (0.524 DISTS) and DCVC-UF (0.438), while single-CPU MLS K=3 crosses 30 fps end-to-end.
+        </p>
+      </div>
+      <div class="tab-panel" id="panel-qual">
+        <img src="assets/backbone-qualitative.png" alt="Qualitative comparison across backbones">
+        <p class="caption">
+          Visual comparison on Shanghai <code>match102</code> (t=20) across Ground Truth, Moore-AA, zero-shot Wan2.2-14B,
+          disjoint-LoRA MimicMotion, 1-CPU warp, and 2D ControlNet.
+        </p>
+      </div>
+    </section>
+
+    <section id="bibtex" class="section">
+      <div class="bibtex-header">
+        <h2>BibTeX</h2>
+        <button id="copy-bib" class="btn small">Copy BibTeX</button>
+      </div>
+      <pre><code id="bib-code">@article{artioli2026pointstream,
+  author  = {Artioli, Emanuele and Lorenzi, Daniele and Tashtarian, Farzad and Timmerer, Christian},
+  title   = {PointStream: Coding Video with Object Keypoints and Trajectories},
+  journal = {ACM Transactions on Multimedia Computing, Communications, and Applications (TOMM)},
+  year    = {2026},
+  note    = {Preprint}
+}</code></pre>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>PointStream &middot; Christian Doppler Laboratory ATHENA, AAU Klagenfurt &middot; MIT License</p>
+    </div>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>
